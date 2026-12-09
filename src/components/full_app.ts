@@ -2,6 +2,7 @@ import { LcdRenderer } from '../graphics/lcd_renderer';
 import type { AppLanguage } from '../i18n';
 import { formatHour, formatShortDate, localeFor } from '../i18n';
 import { str } from '../strings';
+import { FREE_GAME_PLATFORMS, gameDescription, platformLabel } from '../services/free_games';
 import {
   auroraKpThreshold,
   fetchAuroraForecast,
@@ -36,7 +37,7 @@ import { WidgetUI } from './widget_ui';
 const CITY_KEY = 'pogoda3310:selected-city';
 const THEME_KEY = 'pogoda3310:skin';
 const ZODIAC_KEY = 'pogoda3310:zodiac';
-type Section = 'today' | 'hours' | 'week' | 'meteopath' | 'sky' | 'horoscope';
+type Section = 'today' | 'hours' | 'week' | 'meteopath' | 'sky' | 'horoscope' | 'games';
 type Skin = 'retro' | 'aurora' | 'radar';
 
 function readCity(): City {
@@ -184,6 +185,7 @@ export class FullWeatherApp {
           <button data-section="meteopath" type="button"><span>♥</span>${this.s('sensitivity')}</button>
           <button data-section="sky" type="button"><span class="moon-glyph tab-moon phase-${moonInfo().phase}" aria-hidden="true"><i></i></span>${this.s('sky')}</button>
           <button data-section="horoscope" type="button"><span id="zodiac-tab-icon">${ZODIAC.find((item) => item.id === this.selectedSign)?.icon ?? '♌'}</span>${this.s('horoscope')}</button>
+          <button data-section="games" type="button"><span>▣</span>${this.s('freeGames')}</button>
         </nav>
 
         <div class="content-stack">
@@ -193,6 +195,7 @@ export class FullWeatherApp {
           <section class="app-section" data-panel="meteopath"></section>
           <section class="app-section" data-panel="sky"></section>
           <section class="app-section" data-panel="horoscope"></section>
+          <section class="app-section" data-panel="games"></section>
         </div>
         <footer class="app-footer">${this.s('appFooter')}</footer>
       </div>
@@ -633,10 +636,32 @@ export class FullWeatherApp {
     if (panel) panel.innerHTML = html;
   }
 
+  /** Renders the free retro game shelf: TOP 10 legal/free picks per platform. */
+  private renderGames(): void {
+    this.setPanel('games', `
+      <div class="section-heading"><div><small>${this.s('freeGames')}</small><h2>${this.s('freeGamesHeading')}</h2></div></div>
+      <p class="games-intro">${this.s('freeGamesIntro')}</p>
+      <div class="games-platforms">${FREE_GAME_PLATFORMS.map((platform) => `
+        <article class="games-platform">
+          <header><span class="platform-icon" aria-hidden="true">${platform.icon}</span><h3>${escapeHtml(platformLabel(platform, this.language))}</h3></header>
+          <ul class="games-list">${platform.games.map((game, index) => `
+            <li>
+              <div class="game-rank">${index + 1}</div>
+              <div class="game-info">
+                <strong>${escapeHtml(game.title)}</strong>
+                <small>${escapeHtml(game.author)} · ${escapeHtml(gameDescription(game, this.language))}</small>
+              </div>
+              <a class="game-download" href="${escapeHtml(game.url)}" target="_blank" rel="noopener noreferrer">${this.s('downloadGame')} ↗</a>
+            </li>`).join('')}</ul>
+        </article>`).join('')}</div>
+      <p class="source-note">${this.s('openSourceNote')}</p>`);
+  }
+
   private showSection(section: Section): void {
     this.root.querySelectorAll<HTMLElement>('[data-section]').forEach((el) => el.classList.toggle('active', el.dataset.section === section));
     this.root.querySelectorAll<HTMLElement>('[data-panel]').forEach((el) => el.classList.toggle('active', el.dataset.panel === section));
     if (section === 'horoscope' && !this.horoscopeText && !this.horoscopeLoading) void this.loadHoroscope();
+    if (section === 'games') this.renderGames();
   }
 
   private setBusy(busy: boolean): void {

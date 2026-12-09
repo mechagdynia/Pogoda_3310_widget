@@ -276,6 +276,26 @@ button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb
 .zodiac-orbit { position: relative; display: grid; place-items: center; flex: 0 0 76px; height: 76px; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 50%; color: var(--accent); font-size: 35px; }
 .zodiac-orbit i { position: absolute; inset: -6px; border: 2px dashed color-mix(in srgb, var(--accent) 50%, transparent); border-radius: 50%; animation: pressureOrbit 9s linear infinite; }
 
+/* Free retro game shelf */
+.games-intro { margin: 4px 2px 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
+.games-platforms { display: grid; gap: 12px; margin-top: 12px; }
+.games-platform { padding: 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); }
+.games-platform > header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.games-platform > header h3 { margin: 0; font-size: 14px; letter-spacing: .04em; }
+.games-platform .platform-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 12px; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); font-size: 17px; }
+.games-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.games-list li { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 10px; padding: 9px 11px; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--accent) 3%, transparent); }
+.game-rank { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 9px; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); font-size: 10px; font-weight: 900; }
+.game-info { display: grid; gap: 2px; min-width: 0; }
+.game-info strong { font-size: 10.5px; line-height: 1.25; }
+.game-info small { color: var(--muted); font-size: 8px; line-height: 1.4; }
+.game-download { display: inline-flex; align-items: center; gap: 3px; border: 1px solid var(--accent); border-radius: 12px; padding: 7px 11px; color: var(--accent); font-size: 8.5px; font-weight: 800; letter-spacing: .05em; text-decoration: none; white-space: nowrap; }
+.game-download:active { transform: scale(.97); }
+@media (max-width: 360px) {
+  .games-list li { grid-template-columns: 26px 1fr; }
+  .game-download { grid-column: 2; justify-self: start; }
+}
+
 @keyframes moonFloat { to { transform: translateY(-2px); } }
 @keyframes starBlink { 50% { opacity: .25; transform: scale(.75); } }
 @keyframes auroraWave { to { transform: translateX(6px) translateY(-5px) scaleY(1.35); opacity: .65; } }
