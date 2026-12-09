@@ -1,16 +1,17 @@
 /**
- * NOKIA 3310 WEATHER RETRO — speech service.
+ * Weather 33IO — speech service.
  *
  * Thin, dependency-free wrapper around the Web Speech API
- * (SpeechRecognition / webkitSpeechRecognition) tuned for Polish
- * place-name capture ("pogoda w Krakowie", "Krakow", ...).
+ * (SpeechRecognition / webkitSpeechRecognition) tuned for multilingual
+ * place-name capture (e.g. "weather in London", "pogoda w Krakowie", ...).
  *
  * The service degrades gracefully: if the browser lacks support it simply
  * reports `supported = false` and the UI hides the voice entry point.
  */
 
 import type { AppLanguage } from '../i18n';
-import { tx } from '../i18n';
+import { SPEECH_LOCALES } from '../i18n';
+import { str } from '../strings';
 
 /* ------------------------------------------------------------------ *
  *  Minimal ambient typings (avoids depending on @types packages)
@@ -98,9 +99,9 @@ export class SpeechService {
    * Start listening (pl-PL). Resolves via callbacks, never via promise,
    * to keep the call site simple and cancellation trivial.
    */
-  listen(cb: VoiceCallbacks, language: AppLanguage = 'pl'): void {
+  listen(cb: VoiceCallbacks, language: AppLanguage = 'en'): void {
     if (!this.supported) {
-      cb.onError(tx(language, 'BRAK OBSŁUGI MOWY', 'SPEECH NOT SUPPORTED'));
+      cb.onError(str('speechNotSupported', language));
       return;
     }
     if (this.active) {
@@ -109,13 +110,13 @@ export class SpeechService {
 
     const Ctor = getRecognitionCtor();
     if (!Ctor) {
-      cb.onError(tx(language, 'BRAK OBSŁUGI MOWY', 'SPEECH NOT SUPPORTED'));
+      cb.onError(str('speechNotSupported', language));
       return;
     }
 
     const rec = new Ctor();
     this.rec = rec;
-    rec.lang = language === 'pl' ? 'pl-PL' : 'en-US';
+    rec.lang = SPEECH_LOCALES[language];
     rec.continuous = false;
     rec.interimResults = false;
     rec.maxAlternatives = 1;
@@ -143,11 +144,11 @@ export class SpeechService {
       // 'no-speech' / 'aborted' are routine — surface a short message only
       // for real failures.
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-        cb.onError(tx(language, 'ODMOWIONO DOSTĘPU DO MIKROFONU', 'MICROPHONE ACCESS DENIED'));
+        cb.onError(str('micDenied', language));
       } else if (e.error === 'audio-capture') {
-        cb.onError(tx(language, 'BRAK MIKROFONU', 'NO MICROPHONE'));
+        cb.onError(str('noMicrophone', language));
       } else {
-        cb.onError(tx(language, 'BŁĄD ROZPOZNAWANIA', 'RECOGNITION ERROR'));
+        cb.onError(str('recognitionError', language));
       }
     };
 
@@ -163,7 +164,7 @@ export class SpeechService {
       rec.start();
     } catch {
       this.rec = null;
-      cb.onError(tx(language, 'BŁĄD ROZPOZNAWANIA', 'RECOGNITION ERROR'));
+      cb.onError(str('recognitionError', language));
     }
   }
 

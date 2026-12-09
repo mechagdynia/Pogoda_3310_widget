@@ -1,5 +1,5 @@
 /**
- * NOKIA 3310 WEATHER RETRO — LCD renderer.
+ * Weather 33IO — LCD renderer.
  *
  * A virtual 104x64 1-bit framebuffer (like the original 3310 display)
  * drawn with a 5x7 bitmap font and 16x16 pixel icons. Every rAF frame:

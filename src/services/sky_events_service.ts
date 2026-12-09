@@ -11,7 +11,8 @@ import {
   SearchLunarEclipse,
 } from 'astronomy-engine';
 import type { AppLanguage } from '../i18n';
-import { localeFor, tx } from '../i18n';
+import { localeFor } from '../i18n';
+import { str } from '../strings';
 import type { HourPoint, WeatherSnapshot } from '../types/weather';
 
 const AU_KM = 149_597_870.7;
@@ -20,22 +21,21 @@ const DAY_MS = 24 * HOUR_MS;
 
 interface PlanetDefinition {
   body: Body;
-  pl: string;
-  en: string;
+  nameKey: string;
   icon: string;
 }
 
 const PLANETS: PlanetDefinition[] = [
-  { body: Body.Mercury, pl: 'Merkury', en: 'Mercury', icon: '☿' },
-  { body: Body.Venus, pl: 'Wenus', en: 'Venus', icon: '♀' },
-  { body: Body.Mars, pl: 'Mars', en: 'Mars', icon: '♂' },
-  { body: Body.Jupiter, pl: 'Jowisz', en: 'Jupiter', icon: '♃' },
-  { body: Body.Saturn, pl: 'Saturn', en: 'Saturn', icon: '♄' },
+  { body: Body.Mercury, nameKey: 'planetMercury', icon: '☿' },
+  { body: Body.Venus, nameKey: 'planetVenus', icon: '♀' },
+  { body: Body.Mars, nameKey: 'planetMars', icon: '♂' },
+  { body: Body.Jupiter, nameKey: 'planetJupiter', icon: '♃' },
+  { body: Body.Saturn, nameKey: 'planetSaturn', icon: '♄' },
 ];
 
-const BODY_LABELS: Record<string, [string, string]> = {
-  [Body.Moon]: ['Księżyc', 'Moon'],
-  ...Object.fromEntries(PLANETS.map((planet) => [planet.body, [planet.pl, planet.en]])),
+const BODY_NAME_KEYS: Record<string, string> = {
+  [Body.Moon]: 'bodyMoon',
+  ...Object.fromEntries(PLANETS.map((planet) => [planet.body, planet.nameKey])),
 };
 
 export interface TwilightHighlight {
@@ -83,7 +83,7 @@ function closestHour(hours: HourPoint[], eventTime: string): HourPoint | undefin
 }
 
 function twilightReason(hour: HourPoint | undefined, language: AppLanguage): { score: number; reason: string } {
-  if (!hour) return { score: 4, reason: tx(language, 'Brakuje części danych warstwowych, więc warto po prostu zerknąć na horyzont.', 'Some cloud-layer data is missing, so it is still worth checking the horizon.') };
+  if (!hour) return { score: 4, reason: str('twilightMissingData', language) };
   const low = hour.cloudLowPct ?? hour.cloudCoverPct ?? 50;
   const mid = hour.cloudMidPct ?? hour.cloudCoverPct ?? 50;
   const high = hour.cloudHighPct ?? hour.cloudCoverPct ?? 50;
@@ -92,36 +92,36 @@ function twilightReason(hour: HourPoint | undefined, language: AppLanguage): { s
   const reasons: string[] = [];
   if (low <= 35) {
     score += 3;
-    reasons.push(tx(language, 'mało niskich chmur przy horyzoncie', 'few low clouds near the horizon'));
+    reasons.push(str('twilightFewLowClouds', language));
   }
   if ((mid >= 15 && mid <= 75) || (high >= 15 && high <= 80)) {
     score += 3;
-    reasons.push(tx(language, 'średnie lub wysokie chmury mogą złapać kolory', 'mid or high clouds may catch the colours'));
+    reasons.push(str('twilightMidHighClouds', language));
   }
   if (hour.precipProbPct < 25) {
     score += 2;
-    reasons.push(tx(language, 'małe ryzyko opadów', 'low rain risk'));
+    reasons.push(str('twilightLowRainRisk', language));
   }
   if (visibility != null && visibility >= 10) {
     score += 1;
-    reasons.push(tx(language, 'dobra widzialność', 'good visibility'));
+    reasons.push(str('twilightGoodVisibility', language));
   }
-  if (reasons.length === 0) reasons.push(tx(language, 'układ chmur może zmienić się lokalnie tuż przed zjawiskiem', 'the cloud pattern may still change locally just before the event'));
+  if (reasons.length === 0) reasons.push(str('twilightCloudsMayChange', language));
   return { score, reason: reasons.join(', ') };
 }
 
 export function twilightHighlights(snapshot: WeatherSnapshot, language: AppLanguage): TwilightHighlight[] {
   return snapshot.daily.slice(0, 2).flatMap((day, dayIndex) => {
-    const dayLabel = dayIndex === 0 ? tx(language, 'dzisiaj', 'today') : tx(language, 'jutro', 'tomorrow');
+    const dayLabel = dayIndex === 0 ? str('todayLabel', language) : str('tomorrowLabel', language);
     return ([['sunrise', day.sunrise], ['sunset', day.sunset]] as const).flatMap(([kind, time]) => {
       if (!time) return [];
       const quality = twilightReason(closestHour(snapshot.hourly, time), language);
-      const eventName = kind === 'sunrise' ? tx(language, 'wschód Słońca', 'sunrise') : tx(language, 'zachód Słońca', 'sunset');
+      const eventName = kind === 'sunrise' ? str('sunriseLabel', language) : str('sunsetLabel', language);
       const title = quality.score >= 7
-        ? tx(language, `Duża szansa na piękny ${eventName}`, `Good chance of a beautiful ${eventName}`)
+        ? str('twilightTitleBeautiful', language).replace('{event}', eventName)
         : quality.score >= 5
-          ? tx(language, `Obiecujący ${eventName}`, `Promising ${eventName}`)
-          : tx(language, `Warto zerknąć na ${eventName}`, `Worth checking the ${eventName}`);
+          ? str('twilightTitlePromising', language).replace('{event}', eventName)
+          : str('twilightTitleWorthChecking', language).replace('{event}', eventName);
       return [{
         kind,
         icon: kind === 'sunrise' ? '◒↑' : '◒↓',
@@ -162,7 +162,7 @@ export function visiblePlanetFacts(snapshot: WeatherSnapshot, language: AppLangu
     const illumination = Illumination(planet.body, bestTime);
     facts.push({
       icon: planet.icon,
-      name: language === 'pl' ? planet.pl : planet.en,
+      name: str(planet.nameKey, language),
       bestTime,
       altitudeDeg: bestAltitude,
       azimuthDeg: bestAzimuth,
@@ -175,8 +175,8 @@ export function visiblePlanetFacts(snapshot: WeatherSnapshot, language: AppLangu
 }
 
 function bodyLabel(body: Body, language: AppLanguage): string {
-  const labels = BODY_LABELS[body] ?? [body, body];
-  return language === 'pl' ? labels[0] : labels[1];
+  const nameKey = BODY_NAME_KEYS[body];
+  return nameKey ? str(nameKey, language) : String(body);
 }
 
 function formatEventTime(date: Date, snapshot: WeatherSnapshot, language: AppLanguage): string {
@@ -211,30 +211,29 @@ function conjunctionEvent(snapshot: WeatherSnapshot, language: AppLanguage, from
   const names = `${bodyLabel(best.first, language)} + ${bodyLabel(best.second, language)}`;
   return {
     icon: '⋆',
-    title: tx(language, `Bliskie spotkanie: ${names}`, `Close pairing: ${names}`),
-    detail: tx(language, `Około ${best.angle.toFixed(1)}° od siebie; najlepiej patrzeć ${formatEventTime(best.date, snapshot, language)}.`, `About ${best.angle.toFixed(1)}° apart; best viewed ${formatEventTime(best.date, snapshot, language)}.`),
+    title: str('closePairingTitle', language).replace('{names}', names),
+    detail: str('closePairingDetail', language).replace('{angle}', best.angle.toFixed(1)).replace('{time}', formatEventTime(best.date, snapshot, language)),
     time: best.date,
   };
 }
 
 interface ShowerDefinition {
-  pl: string;
-  en: string;
+  nameKey: string;
   start: [number, number];
   peak: [number, number];
   end: [number, number];
 }
 
 const METEOR_SHOWERS: ShowerDefinition[] = [
-  { pl: 'Kwadrantydy', en: 'Quadrantids', start: [12, 28], peak: [1, 3], end: [1, 12] },
-  { pl: 'Lirydy', en: 'Lyrids', start: [4, 14], peak: [4, 22], end: [4, 30] },
-  { pl: 'Eta Akwarydy', en: 'Eta Aquariids', start: [4, 19], peak: [5, 6], end: [5, 28] },
-  { pl: 'Południowe delta Akwarydy', en: 'Southern delta Aquariids', start: [7, 12], peak: [7, 30], end: [8, 23] },
-  { pl: 'Perseidy', en: 'Perseids', start: [7, 17], peak: [8, 12], end: [8, 24] },
-  { pl: 'Orionidy', en: 'Orionids', start: [10, 2], peak: [10, 21], end: [11, 7] },
-  { pl: 'Leonidy', en: 'Leonids', start: [11, 6], peak: [11, 17], end: [11, 30] },
-  { pl: 'Geminidy', en: 'Geminids', start: [12, 4], peak: [12, 14], end: [12, 20] },
-  { pl: 'Ursydy', en: 'Ursids', start: [12, 17], peak: [12, 22], end: [12, 26] },
+  { nameKey: 'showerQuadrantids', start: [12, 28], peak: [1, 3], end: [1, 12] },
+  { nameKey: 'showerLyrids', start: [4, 14], peak: [4, 22], end: [4, 30] },
+  { nameKey: 'showerEtaAquariids', start: [4, 19], peak: [5, 6], end: [5, 28] },
+  { nameKey: 'showerSouthernDeltaAquariids', start: [7, 12], peak: [7, 30], end: [8, 23] },
+  { nameKey: 'showerPerseids', start: [7, 17], peak: [8, 12], end: [8, 24] },
+  { nameKey: 'showerOrionids', start: [10, 2], peak: [10, 21], end: [11, 7] },
+  { nameKey: 'showerLeonids', start: [11, 6], peak: [11, 17], end: [11, 30] },
+  { nameKey: 'showerGeminids', start: [12, 4], peak: [12, 14], end: [12, 20] },
+  { nameKey: 'showerUrsids', start: [12, 17], peak: [12, 22], end: [12, 26] },
 ];
 
 function showerDates(shower: ShowerDefinition, peakYear: number): { start: Date; peak: Date; end: Date } {
@@ -252,15 +251,15 @@ function meteorEvents(snapshot: WeatherSnapshot, language: AppLanguage, from: Da
   for (const shower of METEOR_SHOWERS) {
     for (const year of [from.getUTCFullYear() - 1, from.getUTCFullYear(), from.getUTCFullYear() + 1]) {
       const dates = showerDates(shower, year);
-      const name = language === 'pl' ? shower.pl : shower.en;
+      const name = str(shower.nameKey, language);
       if (from >= dates.start && from <= dates.end) {
         const peakPassed = from > dates.peak;
         events.push({
           icon: '☄',
-          title: tx(language, `Aktywny rój: ${name}`, `Active shower: ${name}`),
+          title: str('activeShowerTitle', language).replace('{name}', name),
           detail: peakPassed
-            ? tx(language, `Maksimum już minęło, ale pojedyncze meteory są nadal możliwe do ${formatEventTime(dates.end, snapshot, language)}.`, `The peak has passed, but individual meteors remain possible until ${formatEventTime(dates.end, snapshot, language)}.`)
-            : tx(language, `Maksimum około ${formatEventTime(dates.peak, snapshot, language)}; najlepiej obserwować z ciemnego miejsca.`, `Peak around ${formatEventTime(dates.peak, snapshot, language)}; a dark location gives the best view.`),
+            ? str('showerPeakPassed', language).replace('{time}', formatEventTime(dates.end, snapshot, language))
+            : str('showerPeakAhead', language).replace('{time}', formatEventTime(dates.peak, snapshot, language)),
           time: dates.peak,
         });
         break;
@@ -278,8 +277,8 @@ function eclipseEvents(snapshot: WeatherSnapshot, language: AppLanguage, from: D
   if (solar.peak.altitude > 0 && solarDate.getTime() - from.getTime() <= 730 * DAY_MS) {
     events.push({
       icon: '◉',
-      title: tx(language, 'Najbliższe lokalne zaćmienie Słońca', 'Next local solar eclipse'),
-      detail: tx(language, `${formatEventTime(solarDate, snapshot, language)} · zasłonięcie około ${Math.round(solar.obscuration * 100)}% tarczy.`, `${formatEventTime(solarDate, snapshot, language)} · about ${Math.round(solar.obscuration * 100)}% of the disc obscured.`),
+      title: str('solarEclipseTitle', language),
+      detail: str('solarEclipseDetail', language).replace('{time}', formatEventTime(solarDate, snapshot, language)).replace('{pct}', String(Math.round(solar.obscuration * 100))),
       time: solarDate,
     });
   }
@@ -291,8 +290,8 @@ function eclipseEvents(snapshot: WeatherSnapshot, language: AppLanguage, from: D
     if (altitude(Body.Moon, date, observer).altitude > 3) {
       events.push({
         icon: '◐',
-        title: tx(language, 'Najbliższe widoczne zaćmienie Księżyca', 'Next visible lunar eclipse'),
-        detail: tx(language, `${formatEventTime(date, snapshot, language)} · maksimum zasłonięcia ${Math.round(lunar.obscuration * 100)}%.`, `${formatEventTime(date, snapshot, language)} · peak obscuration ${Math.round(lunar.obscuration * 100)}%.`),
+        title: str('lunarEclipseTitle', language),
+        detail: str('lunarEclipseDetail', language).replace('{time}', formatEventTime(date, snapshot, language)).replace('{pct}', String(Math.round(lunar.obscuration * 100))),
         time: date,
       });
       break;

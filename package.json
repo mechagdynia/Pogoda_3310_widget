@@ -1,8 +1,8 @@
 {
-  "name": "pogoda-3310-widget",
+  "name": "weather-33io",
   "private": true,
   "version": "1.0.0",
-  "description": "Retro weather widget and full PWA with a custom LCD pixel engine.",
+  "description": "Weather 33IO — retro weather widget and full PWA with a custom LCD pixel engine.",
   "type": "module",
   "scripts": {
     "dev": "vite",

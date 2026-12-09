@@ -1,5 +1,5 @@
 /**
- * NOKIA 3310 WEATHER RETRO — terminal UI state machine.
+ * Weather 33IO — terminal UI state machine.
  *
  * Drives the virtual 104x64 LCD with a small set of screens:
  *
@@ -10,7 +10,7 @@
  * so the same state machine is fed by the on-screen keypad, the
  * physical keyboard and swipe gestures — see main.ts.
  *
- * Multi-tap typing (classic Nokia): a digit key repeated within 800 ms
+ * Multi-tap typing (classic phone): a digit key repeated within 800 ms
  * selects the next letter on that key; anything else commits the letter.
  */
 
@@ -44,7 +44,7 @@ const SEARCH_DEBOUNCE_MS = 500;
 const TOAST_MS = 2500;
 const QUERY_MAX = 20;
 
-/** Multi-tap keypad map (Nokia layout, 0 = space). */
+/** Multi-tap keypad map (classic phone layout, 0 = space). */
 const MULTITAP: Readonly<Record<string, string>> = {
   '2': 'ABC',
   '3': 'DEF',
@@ -831,7 +831,7 @@ export class TerminalUI {
     for (let i = 0; i < 4; i++) lcd.fillRect(12 + i * 2, 2, 1, 4);
     // Clock + brand.
     lcd.textCenter(52, 1, new Date().toTimeString().slice(0, 5));
-    lcd.text(104 - textWidth('NOKIA') - 2, 2, 'NOKIA');
+    lcd.text(104 - textWidth('33IO') - 2, 2, '33IO');
   }
 
   /** Tab bar (y9..16): 4 equal segments, the active tab is inverted. */
@@ -848,8 +848,8 @@ export class TerminalUI {
 
   private drawBoot(now: number): void {
     const lcd = this.lcd;
-    lcd.textCenter(52, 16, 'NOKIA', 3);
-    lcd.textCenter(52, 40, 'WEATHER');
+    lcd.textCenter(52, 16, 'WEATHER', 3);
+    lcd.textCenter(52, 40, '33IO');
     const p = Math.max(0, Math.min(1, (now - this.bootStarted - 700) / 1100));
     lcd.frame(12, 50, 80, 8);
     if (p > 0) lcd.fillRect(13, 51, Math.round(78 * p), 6);

@@ -1,6 +1,7 @@
 import { LcdRenderer } from '../graphics/lcd_renderer';
 import type { AppLanguage } from '../i18n';
-import { formatHour, formatShortDate, localeFor, tx } from '../i18n';
+import { formatHour, formatShortDate, localeFor } from '../i18n';
+import { str } from '../strings';
 import {
   auroraKpThreshold,
   fetchAuroraForecast,
@@ -65,8 +66,8 @@ function escapeHtml(value: string): string {
 }
 
 function dayName(day: DayPoint, index: number, language: AppLanguage): string {
-  if (index === 0) return tx(language, 'Dzisiaj', 'Today');
-  if (index === 1) return tx(language, 'Jutro', 'Tomorrow');
+  if (index === 0) return str('today', language);
+  if (index === 1) return str('tomorrow', language);
   const date = new Date(`${day.date}T12:00:00`);
   return date.toLocaleDateString(localeFor(language), { weekday: 'long' });
 }
@@ -132,8 +133,9 @@ export class FullWeatherApp {
     window.clearTimeout(this.toastTimer);
   }
 
-  private tx(polish: string, english: string): string {
-    return tx(this.language, polish, english);
+  /** Look up a catalogue string for the app language. */
+  private s(key: string): string {
+    return str(key, this.language);
   }
 
   private readZodiac(): ZodiacSign {
@@ -150,39 +152,38 @@ export class FullWeatherApp {
       <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
       <div class="app-frame">
         <header class="app-header">
-          <div class="brand-lockup" aria-label="${this.tx('Pogoda 3310', 'Weather 3310')}">
-            <span class="brand-heart" aria-hidden="true">♥</span>
-            <span><small>${this.tx('POGODA', 'WEATHER')}</small><strong>3310</strong></span>
+          <div class="brand-lockup" aria-label="Weather 33IO">
+            <span><small>WEATHER</small><strong>33IO</strong></span>
           </div>
           <div class="header-actions">
-            <button class="icon-button" data-action="voice" type="button" aria-label="${this.tx('Wyszukaj głosem', 'Voice search')}">◉</button>
-            <button class="icon-button" data-action="menu" type="button" aria-label="${this.tx('Otwórz menu', 'Open menu')}">☰</button>
+            <button class="icon-button" data-action="voice" type="button" aria-label="${this.s('voiceSearch')}">◉</button>
+            <button class="icon-button" data-action="menu" type="button" aria-label="${this.s('openMenu')}">☰</button>
           </div>
         </header>
 
-        <section class="location-bar" aria-label="${this.tx('Wybrana lokalizacja', 'Selected location')}">
+        <section class="location-bar" aria-label="${this.s('selectedLocation')}">
           <button class="location-button" data-action="search" type="button">
-            <span class="pin">◆</span><span><small>${this.tx('TERAZ', 'NOW')}</small><strong id="location-name">${escapeHtml(this.city.name)}</strong></span><span class="chevron">⌄</span>
+            <span class="pin">◆</span><span><small>${this.s('now')}</small><strong id="location-name">${escapeHtml(this.city.name)}</strong></span><span class="chevron">⌄</span>
           </button>
-          <button class="gps-button" data-action="gps" type="button"><span>◎</span> ${this.tx('Moja pozycja', 'My location')}</button>
+          <button class="gps-button" data-action="gps" type="button"><span>◎</span> ${this.s('myLocation')}</button>
         </section>
 
-        <section class="hero-card" aria-label="${this.tx('Aktualna pogoda', 'Current weather')}">
+        <section class="hero-card" aria-label="${this.s('currentWeather')}">
           <div class="hero-glow"></div>
           <div class="hero-lcd" id="lcd-wrap"><canvas id="lcd" width="416" height="256"></canvas></div>
           <div class="hero-meta">
-            <span id="updated-label">${this.tx('Łączenie ze stacją…', 'Connecting to weather service…')}</span>
-            <button data-action="refresh" type="button">↻ ${this.tx('Odśwież', 'Refresh')}</button>
+            <span id="updated-label">${this.s('connecting')}</span>
+            <button data-action="refresh" type="button">↻ ${this.s('refresh')}</button>
           </div>
         </section>
 
-        <nav class="section-tabs" aria-label="${this.tx('Widoki aplikacji', 'App views')}">
-          <button class="active" data-section="today" type="button"><span>⌂</span>${this.tx('Dzisiaj', 'Today')}</button>
-          <button data-section="hours" type="button"><span>◷</span>${this.tx('Godziny', 'Hourly')}</button>
-          <button data-section="week" type="button"><span>▤</span>${this.tx('Prognoza', 'Forecast')}</button>
-          <button data-section="meteopath" type="button"><span>♥</span>${this.tx('Meteopata', 'Sensitivity')}</button>
-          <button data-section="sky" type="button"><span class="moon-glyph tab-moon phase-${moonInfo().phase}" aria-hidden="true"><i></i></span>${this.tx('Niebo', 'Sky')}</button>
-          <button data-section="horoscope" type="button"><span id="zodiac-tab-icon">${ZODIAC.find((item) => item.id === this.selectedSign)?.icon ?? '♌'}</span>${this.tx('Horoskop', 'Horoscope')}</button>
+        <nav class="section-tabs" aria-label="${this.s('appViews')}">
+          <button class="active" data-section="today" type="button"><span>⌂</span>${this.s('today')}</button>
+          <button data-section="hours" type="button"><span>◷</span>${this.s('hourly')}</button>
+          <button data-section="week" type="button"><span>▤</span>${this.s('forecast')}</button>
+          <button data-section="meteopath" type="button"><span>♥</span>${this.s('sensitivity')}</button>
+          <button data-section="sky" type="button"><span class="moon-glyph tab-moon phase-${moonInfo().phase}" aria-hidden="true"><i></i></span>${this.s('sky')}</button>
+          <button data-section="horoscope" type="button"><span id="zodiac-tab-icon">${ZODIAC.find((item) => item.id === this.selectedSign)?.icon ?? '♌'}</span>${this.s('horoscope')}</button>
         </nav>
 
         <div class="content-stack">
@@ -193,34 +194,34 @@ export class FullWeatherApp {
           <section class="app-section" data-panel="sky"></section>
           <section class="app-section" data-panel="horoscope"></section>
         </div>
-        <footer class="app-footer">${this.tx('Dane: Open-Meteo / MET Norway / NOAA SWPC / Free Horoscope API · Informacje mają charakter orientacyjny', 'Data: Open-Meteo / MET Norway / NOAA SWPC / Free Horoscope API · Information is indicative')}</footer>
+        <footer class="app-footer">${this.s('appFooter')}</footer>
       </div>
 
       <div class="sheet-backdrop" data-dismiss="sheet" hidden></div>
       <aside class="sheet" id="search-sheet" aria-hidden="true">
         <div class="sheet-handle"></div>
-        <div class="sheet-title"><div><small>${this.tx('LOKALIZACJA', 'LOCATION')}</small><h2>${this.tx('Znajdź miejscowość', 'Find a place')}</h2></div><button data-action="close-sheet" type="button">×</button></div>
-        <label class="search-box"><span>⌕</span><input id="city-search" type="search" autocomplete="off" placeholder="${this.tx('np. Gdańsk', 'e.g. London')}" /><button data-action="voice" type="button" aria-label="${this.tx('Wpisz głosem', 'Voice input')}">◉</button></label>
-        <p class="search-hint" id="search-hint">${this.tx('Wpisz co najmniej 2 znaki', 'Enter at least 2 characters')}</p>
+        <div class="sheet-title"><div><small>${this.s('location')}</small><h2>${this.s('findPlace')}</h2></div><button data-action="close-sheet" type="button">×</button></div>
+        <label class="search-box"><span>⌕</span><input id="city-search" type="search" autocomplete="off" placeholder="${this.s('searchPlaceholder')}" /><button data-action="voice" type="button" aria-label="${this.s('voiceInputAria')}">◉</button></label>
+        <p class="search-hint" id="search-hint">${this.s('searchHint')}</p>
         <div class="search-results" id="search-results"></div>
       </aside>
 
       <aside class="sheet menu-sheet" id="menu-sheet" aria-hidden="true">
         <div class="sheet-handle"></div>
-        <div class="sheet-title"><div><small>${this.tx('POGODA 3310', 'WEATHER 3310')}</small><h2>${this.tx('Menu', 'Menu')}</h2></div><button data-action="close-sheet" type="button">×</button></div>
+        <div class="sheet-title"><div><small>${this.s('weather33io')}</small><h2>${this.s('menu')}</h2></div><button data-action="close-sheet" type="button">×</button></div>
         <div class="menu-group">
-          <h3>${this.tx('Skórka aplikacji', 'App theme')}</h3>
+          <h3>${this.s('appTheme')}</h3>
           <div class="skin-picker">
-            <button data-skin="retro" type="button"><i class="swatch retro"></i>3310</button>
+            <button data-skin="retro" type="button"><i class="swatch retro"></i>33IO</button>
             <button data-skin="aurora" type="button"><i class="swatch aurora"></i>Aurora</button>
             <button data-skin="radar" type="button"><i class="swatch radar"></i>Radar</button>
           </div>
         </div>
         <div class="menu-list">
-          <button data-action="gps" type="button"><span>◎</span><div><strong>${this.tx('Użyj GPS', 'Use GPS')}</strong><small>${this.tx('Automatycznie ustaw lokalizację', 'Set location automatically')}</small></div><b>›</b></button>
-          <button data-action="voice" type="button"><span>◉</span><div><strong>${this.tx('Podaj miejscowość głosem', 'Say a place name')}</strong><small>${this.tx('Mikrofon i rozpoznawanie mowy', 'Microphone and speech recognition')}</small></div><b>›</b></button>
-          <button data-action="widget-preview" type="button"><span>▣</span><div><strong>${this.tx('Podgląd widgetu 2×2', '2×2 widget preview')}</strong><small>${this.tx('Otwórz tryb dla ekranu głównego', 'Open home-screen mode')}</small></div><b>›</b></button>
-          <button data-action="clear-cache" type="button"><span>↻</span><div><strong>${this.tx('Wyczyść dane lokalne', 'Clear local data')}</strong><small>${this.tx('Pobierz świeżą prognozę', 'Download a fresh forecast')}</small></div><b>›</b></button>
+          <button data-action="gps" type="button"><span>◎</span><div><strong>${this.s('useGps')}</strong><small>${this.s('setGpsDesc')}</small></div><b>›</b></button>
+          <button data-action="voice" type="button"><span>◉</span><div><strong>${this.s('sayPlace')}</strong><small>${this.s('voiceDesc')}</small></div><b>›</b></button>
+          <button data-action="widget-preview" type="button"><span>▣</span><div><strong>${this.s('widgetPreview')}</strong><small>${this.s('widgetDesc')}</small></div><b>›</b></button>
+          <button data-action="clear-cache" type="button"><span>↻</span><div><strong>${this.s('clearCache')}</strong><small>${this.s('freshForecast')}</small></div><b>›</b></button>
         </div>
       </aside>
       <div class="toast" id="toast" role="status"></div>`;
@@ -262,7 +263,7 @@ export class FullWeatherApp {
     }, { signal });
     window.addEventListener('offline', () => {
       this.updateConnectionState();
-      this.showToast(this.tx('Tryb offline — pokazuję ostatnią zapamiętaną prognozę', 'Offline — showing the last saved forecast'));
+      this.showToast(this.s('offlineToast'));
     }, { signal });
     window.addEventListener('online', () => {
       this.updateConnectionState();
@@ -277,6 +278,7 @@ export class FullWeatherApp {
     if (action === 'refresh') await this.loadCity(this.city, true);
     if (action === 'gps') await this.useGps();
     if (action === 'voice') this.useVoice();
+    if (action === 'retry-horoscope') this.retryHoroscope();
     if (action === 'widget-preview') {
       const url = new URL(location.href);
       url.searchParams.set('view', 'widget');
@@ -284,7 +286,7 @@ export class FullWeatherApp {
     }
     if (action === 'clear-cache') {
       this.weather.clearCache();
-      this.showToast(this.tx('Pamięć podręczna wyczyszczona', 'Cache cleared'));
+      this.showToast(this.s('cacheCleared'));
       await this.loadCity(this.city, true);
     }
   }
@@ -303,7 +305,7 @@ export class FullWeatherApp {
       this.widget?.setWeather(snapshot);
       this.renderData(snapshot);
       this.closeSheets();
-      if (refreshed) this.showToast(this.tx('Prognoza odświeżona', 'Forecast refreshed'));
+      if (refreshed) this.showToast(this.s('forecastRefreshed'));
     } catch {
       if (generation !== this.generation) return;
       const remembered = readLastSnapshot();
@@ -311,9 +313,9 @@ export class FullWeatherApp {
         this.city = remembered.city;
         this.widget?.setWeather(remembered);
         this.renderData(remembered);
-        this.showToast(this.tx('Offline — ostatnia zapamiętana prognoza', 'Offline — last saved forecast'));
+        this.showToast(this.s('offlineSaved'));
       } else {
-        this.showToast(this.tx('Nie udało się pobrać pogody', 'Could not download weather data'));
+        this.showToast(this.s('weatherLoadFailed'));
       }
     } finally {
       if (generation === this.generation) this.setBusy(false);
@@ -328,47 +330,47 @@ export class FullWeatherApp {
     const updated = this.root.querySelector<HTMLElement>('#updated-label');
     if (location) location.textContent = snapshot.city.name;
     if (updated) updated.textContent = navigator.onLine
-      ? `${this.tx('Aktualizacja', 'Updated')} ${formatHour(snapshot.fetchedAt, this.language)} · ${snapshot.source.toUpperCase()}`
-      : `OFFLINE · ${this.tx('zapamiętano', 'saved')} ${formatHour(snapshot.fetchedAt, this.language)}`;
+      ? `${this.s('updatedLabel')} ${formatHour(snapshot.fetchedAt, this.language)} · ${snapshot.source.toUpperCase()}`
+      : `OFFLINE · ${this.s('savedLabel')} ${formatHour(snapshot.fetchedAt, this.language)}`;
 
     this.setPanel('today', `
-      <div class="section-heading"><div><small>${this.tx('WARUNKI TERAZ', 'CONDITIONS NOW')}</small><h2>${this.tx('W skrócie', 'At a glance')}</h2></div><span class="quality-pill">${this.tx('DANE ONLINE', 'LIVE DATA')}</span></div>
+      <div class="section-heading"><div><small>${this.s('conditionsNow')}</small><h2>${this.s('atGlance')}</h2></div><span class="quality-pill">${this.s('liveData')}</span></div>
       <div class="metric-grid">
-        ${this.metric('◒', this.tx('Odczuwalna', 'Feels like'), `${Math.round(c.feelsLikeC)}°C`, this.tx('Temperatura odczuwalna', 'Apparent temperature'))}
-        ${this.metric('●', this.tx('Wilgotność', 'Humidity'), `${Math.round(c.humidityPct)}%`, c.humidityPct > 75 ? this.tx('Wysoka', 'High') : this.tx('Komfortowa', 'Comfortable'))}
-        ${this.metric('➤', this.tx('Wiatr', 'Wind'), `${Math.round(c.windKmh)} km/h`, compass(c.windDirDeg))}
-        ${this.metric('▱', this.tx('Ciśnienie', 'Pressure'), `${Math.round(c.pressureHpa)} hPa`, this.pressureLabel(c.pressureHpa))}
-        ${this.metric('◌', this.tx('Widoczność', 'Visibility'), c.visibilityKm == null ? '—' : `${Math.round(c.visibilityKm)} km`, this.tx('Na poziomie gruntu', 'At ground level'))}
-        ${this.metric('☼', this.tx('Indeks UV', 'UV index'), c.uvIndex == null ? '—' : c.uvIndex.toFixed(1), this.uvLabel(c.uvIndex))}
-        ${this.metric('☂', this.tx('Szansa opadu', 'Rain chance'), `${Math.round(precipNow)}%`, `${c.precipMm.toFixed(1)} mm ${this.tx('teraz', 'now')}`)}
-        ${this.metric('☁', this.tx('Zachmurzenie', 'Cloud cover'), `${Math.round(c.cloudCoverPct)}%`, this.cloudLabel(c.cloudCoverPct))}
+        ${this.metric('◒', this.s('feelsLike'), `${Math.round(c.feelsLikeC)}°C`, this.s('apparentTemperature'))}
+        ${this.metric('●', this.s('humidity'), `${Math.round(c.humidityPct)}%`, c.humidityPct > 75 ? this.s('humidityHigh') : this.s('humidityComfortable'))}
+        ${this.metric('➤', this.s('wind'), `${Math.round(c.windKmh)} km/h`, compass(c.windDirDeg))}
+        ${this.metric('▱', this.s('pressure'), `${Math.round(c.pressureHpa)} hPa`, this.pressureLabel(c.pressureHpa))}
+        ${this.metric('◌', this.s('visibility'), c.visibilityKm == null ? '—' : `${Math.round(c.visibilityKm)} km`, this.s('atGroundLevel'))}
+        ${this.metric('☼', this.s('uvIndex'), c.uvIndex == null ? '—' : c.uvIndex.toFixed(1), this.uvLabel(c.uvIndex))}
+        ${this.metric('☂', this.s('rainChance'), `${Math.round(precipNow)}%`, `${c.precipMm.toFixed(1)} mm ${this.s('nowShort')}`)}
+        ${this.metric('☁', this.s('cloudCover'), `${Math.round(c.cloudCoverPct)}%`, this.cloudLabel(c.cloudCoverPct))}
       </div>
-      <div class="insight-card"><div class="insight-weather">${this.animatedWeather(c.condition, c.cloudCoverPct, c.time, snapshot.daily)}</div><div><small>${this.tx('WSKAZÓWKA NA TERAZ', 'TIP FOR NOW')}</small><strong>${this.advice(snapshot)}</strong><p>${conditionLabel(c.condition, this.language)} · ${this.tx('opady', 'rain')} ${Math.round(precipNow)}% · ${this.tx('zachmurzenie', 'clouds')} ${Math.round(c.cloudCoverPct)}%</p></div></div>`);
+      <div class="insight-card"><div class="insight-weather">${this.animatedWeather(c.condition, c.cloudCoverPct, c.time, snapshot.daily)}</div><div><small>${this.s('tipForNow')}</small><strong>${this.advice(snapshot)}</strong><p>${conditionLabel(c.condition, this.language)} · ${this.s('rainWord')} ${Math.round(precipNow)}% · ${this.s('cloudsWord')} ${Math.round(c.cloudCoverPct)}%</p></div></div>`);
 
     const hours = snapshot.hourly.slice(0, 24);
     this.setPanel('hours', `
-      <div class="section-heading hours-heading"><div><h2>${this.tx('Najbliższe godziny', 'Next hours')}</h2></div><span>${hours.length} ${this.tx('pomiarów', 'readings')}</span></div>
+      <div class="section-heading hours-heading"><div><h2>${this.s('nextHours')}</h2></div><span>${hours.length} ${this.s('readings')}</span></div>
       <div class="hourly-strip">${hours.map((h, i) => `
-        <article class="hour-card ${i === 0 ? 'now' : ''}"><time datetime="${escapeHtml(h.time)}">${formatHour(h.time, this.language)}</time>${this.animatedWeather(h.condition, h.cloudCoverPct, h.time, snapshot.daily)}<small class="rain-prob"><b>${Math.round(h.precipProbPct)}%</b> ${this.tx('opadów', 'rain')}</small><small>➤ ${Math.round(h.windKmh)} km/h</small></article>`).join('')}</div>
-      <div class="chart-card"><div class="chart-title"><strong>${this.tx('Temperatura i godziny', 'Temperature and time')}</strong><span>${this.tx('Cienkie linie prowadzą do punktów', 'Thin guides lead to data points')}</span></div>${this.temperatureChart(hours)}</div>`);
+        <article class="hour-card ${i === 0 ? 'now' : ''}"><time datetime="${escapeHtml(h.time)}">${formatHour(h.time, this.language)}</time>${this.animatedWeather(h.condition, h.cloudCoverPct, h.time, snapshot.daily)}<small class="rain-prob"><b>${Math.round(h.precipProbPct)}%</b> ${this.s('rainWordShort')}</small><small>➤ ${Math.round(h.windKmh)} km/h</small></article>`).join('')}</div>
+      <div class="chart-card"><div class="chart-title"><strong>${this.s('temperatureAndTime')}</strong><span>${this.s('thinGuides')}</span></div>${this.temperatureChart(hours)}</div>`);
 
     const days = snapshot.daily.slice(0, 14);
     this.setPanel('week', `
-      <div class="section-heading"><div><small>${this.tx('PROGNOZA DŁUGOTERMINOWA', 'LONG-RANGE FORECAST')}</small><h2>${this.tx('Do 14 dni', 'Up to 14 days')}</h2></div><span>${days.length} ${this.tx('dni', 'days')}</span></div>
+      <div class="section-heading"><div><small>${this.s('longRangeForecast')}</small><h2>${this.s('upTo14Days')}</h2></div><span>${days.length} ${this.s('days')}</span></div>
       <div class="forecast-list">${days.map((d, i) => `
         <article class="forecast-row"><div><strong>${escapeHtml(dayName(d, i, this.language))}</strong><small>${escapeHtml(formatShortDate(`${d.date}T12:00:00`, this.language))}</small></div>${this.animatedWeather(d.condition)}<span class="condition-copy">${escapeHtml(conditionLabel(d.condition, this.language))}<small>☂ ${Math.round(d.precipProbPct)}% · ${d.precipMm.toFixed(1)} mm</small></span><span class="range"><b>${Math.round(d.tempMaxC)}°</b><em>${Math.round(d.tempMinC)}°</em></span></article>`).join('')}</div>`);
 
     const score = this.meteopathScore(snapshot);
     this.setPanel('meteopath', `
-      <div class="section-heading"><div><small>${this.tx('STREFA METEOPATY', 'WEATHER SENSITIVITY')}</small><h2>${this.tx('Wpływ pogody', 'Weather impact')}</h2></div><span class="quality-pill neutral">${this.tx('ORIENTACYJNE', 'INDICATIVE')}</span></div>
-      <div class="meteo-score"><div class="score-ring" style="--score:${score.value}"><span><strong>${score.value}</strong><small>/ 10</small></span></div><div><small>${this.tx('OBCIĄŻENIE POGODOWE', 'WEATHER LOAD')}</small><h3>${score.label}</h3><p>${score.description}</p></div></div>
+      <div class="section-heading"><div><small>${this.s('weatherSensitivity')}</small><h2>${this.s('weatherImpact')}</h2></div><span class="quality-pill neutral">${this.s('indicative')}</span></div>
+      <div class="meteo-score"><div class="score-ring" style="--score:${score.value}"><span><strong>${score.value}</strong><small>/ 10</small></span></div><div><small>${this.s('weatherLoad')}</small><h3>${score.label}</h3><p>${score.description}</p></div></div>
       <div class="sensitivity-grid">
-        ${this.sensitivity('pressure', '▱', this.tx('Ciśnienie', 'Pressure'), this.pressureLabel(c.pressureHpa), Math.min(100, Math.abs(c.pressureHpa - 1013) * 5), `${Math.round(c.pressureHpa)} hPa`)}
-        ${this.sensitivity('humidity', '●', this.tx('Wilgotność', 'Humidity'), c.humidityPct > 75 ? this.tx('wysoka', 'high') : this.tx('umiarkowana', 'moderate'), c.humidityPct, `${Math.round(c.humidityPct)}%`)}
-        ${this.sensitivity('wind', '➤', this.tx('Wiatr', 'Wind'), c.windKmh > 35 ? this.tx('silny', 'strong') : this.tx('spokojny', 'calm'), Math.min(100, c.windKmh * 2), `${Math.round(c.windKmh)} km/h`)}
-        ${this.sensitivity('uv', '☼', this.tx('Promieniowanie UV', 'UV radiation'), this.uvLabel(c.uvIndex), Math.min(100, (c.uvIndex ?? 0) * 10), c.uvIndex?.toFixed(1) ?? '—')}
+        ${this.sensitivity('pressure', '▱', this.s('pressure'), this.pressureLabel(c.pressureHpa), Math.min(100, Math.abs(c.pressureHpa - 1013) * 5), `${Math.round(c.pressureHpa)} hPa`)}
+        ${this.sensitivity('humidity', '●', this.s('humidity'), c.humidityPct > 75 ? this.s('humidityHighLower') : this.s('humidityModerate'), c.humidityPct, `${Math.round(c.humidityPct)}%`)}
+        ${this.sensitivity('wind', '➤', this.s('wind'), c.windKmh > 35 ? this.s('windStrong') : this.s('windCalm'), Math.min(100, c.windKmh * 2), `${Math.round(c.windKmh)} km/h`)}
+        ${this.sensitivity('uv', '☼', this.s('uvRadiation'), this.uvLabel(c.uvIndex), Math.min(100, (c.uvIndex ?? 0) * 10), c.uvIndex?.toFixed(1) ?? '—')}
       </div>
-      <div class="medical-note">${this.tx('To wskaźnik informacyjny obliczony z pogody, nie porada medyczna. Przy nasilonych objawach kieruj się zaleceniami lekarza.', 'This is an informational weather-derived indicator, not medical advice. Seek medical guidance if symptoms worsen.')}</div>`);
+      <div class="medical-note">${this.s('medicalNote')}</div>`);
 
     this.renderSky(snapshot);
     void this.loadAurora(snapshot);
@@ -391,65 +393,67 @@ export class FullWeatherApp {
     const skyEvents = astronomyEvents(snapshot, this.language, skyReference);
 
     this.setPanel('sky', `
-      <div class="section-heading"><div><small>${this.tx('KSIĘŻYC I ATMOSFERA', 'MOON AND ATMOSPHERE')}</small><h2>${this.tx('Niebo nad', 'Sky above')} ${escapeHtml(snapshot.city.name)}</h2></div><span class="quality-pill neutral">7 ${this.tx('DNI', 'DAYS')}</span></div>
+      <div class="section-heading"><div><small>${this.s('moonAndAtmosphere')}</small><h2>${this.s('skyAbove')} ${escapeHtml(snapshot.city.name)}</h2></div><span class="quality-pill neutral">7 ${this.s('sevenDays')}</span></div>
       <div class="moon-hero">
         <span class="moon-glyph moon-glyph-large phase-${currentMoon.phase}" aria-hidden="true"><i></i></span>
-        <div><small>${this.tx('DZISIEJSZA FAZA', "TODAY'S PHASE")}</small><h3>${moonPhaseLabel(currentMoon.phase, this.language)}</h3><p>${this.tx('Oświetlenie', 'Illumination')} ${currentMoon.illuminationPct}% · ${this.tx('wiek', 'age')} ${currentMoon.ageDays.toFixed(1)} ${this.tx('dnia', 'days')}</p></div>
+        <div><small>${this.s('todayPhase')}</small><h3>${moonPhaseLabel(currentMoon.phase, this.language)}</h3><p>${this.s('illumination')} ${currentMoon.illuminationPct}% · ${this.s('ageLabel')} ${currentMoon.ageDays.toFixed(1)} ${this.s('daysShort')}</p></div>
       </div>
-      <div class="full-moon-card"><span class="moon-glyph phase-full"><i></i></span><div><small>${this.tx('NAJBLIŻSZA PEŁNIA', 'NEXT FULL MOON')}</small><strong>${escapeHtml(fullMoon.toLocaleDateString(localeFor(this.language), { weekday: 'long', day: 'numeric', month: 'long' }))}</strong><p>${this.tx(`Za około ${daysToFull} dni · obliczenie astronomiczne`, `In about ${daysToFull} days · astronomical calculation`)}</p></div></div>
-      <div class="moon-week" aria-label="${this.tx('Fazy Księżyca na siedem dni', 'Seven-day Moon phases')}">${week.map((moon, index) => `
-        <article><small>${index === 0 ? this.tx('DZIŚ', 'TODAY') : moon.date.toLocaleDateString(localeFor(this.language), { weekday: 'short' }).replace('.', '')}</small><span class="moon-glyph phase-${moon.phase}"><i></i></span><strong>${moon.illuminationPct}%</strong><em>${escapeHtml(moonPhaseLabel(moon.phase, this.language))}</em></article>`).join('')}</div>
-      <div class="sky-subheading"><div><small>${this.tx('ZŁOTA GODZINA', 'GOLDEN HOUR')}</small><h3>${this.tx('Wschody i zachody', 'Sunrises and sunsets')}</h3></div><span>${this.tx('DZIŚ + JUTRO', 'TODAY + TOMORROW')}</span></div>
+      <div class="full-moon-card"><span class="moon-glyph phase-full"><i></i></span><div><small>${this.s('nextFullMoon')}</small><strong>${escapeHtml(fullMoon.toLocaleDateString(localeFor(this.language), { weekday: 'long', day: 'numeric', month: 'long' }))}</strong><p>${str('daysUntilFull', this.language).replace('{n}', String(daysToFull))}</p></div></div>
+      <div class="moon-week" aria-label="${this.s('moonWeekLabel')}">${week.map((moon, index) => `
+        <article><small>${index === 0 ? this.s('todayAria') : moon.date.toLocaleDateString(localeFor(this.language), { weekday: 'short' }).replace('.', '')}</small><span class="moon-glyph phase-${moon.phase}"><i></i></span><strong>${moon.illuminationPct}%</strong><em>${escapeHtml(moonPhaseLabel(moon.phase, this.language))}</em></article>`).join('')}</div>
+      <div class="sky-subheading"><div><small>${this.s('goldenHour')}</small><h3>${this.s('sunrisesAndSunsets')}</h3></div><span>${this.s('todayTomorrow')}</span></div>
       <div class="twilight-grid">${twilight.map((item) => `
         <article class="twilight-card ${item.kind} quality-${Math.min(9, item.score)}"><span>${item.icon}</span><div><small>${escapeHtml(item.dayLabel)} · ${escapeHtml(item.timeLabel)}</small><strong>${escapeHtml(item.title)}</strong><p>${escapeHtml(item.reason)}</p></div></article>`).join('')}</div>
-      <p class="source-note">${this.tx('Ocena kolorów jest orientacyjnym wnioskiem z niskich, średnich i wysokich chmur, opadów oraz widzialności — nie gwarancją.', 'Colour quality is an indicative inference from low, mid and high cloud, rain risk, and visibility — not a guarantee.')}</p>
-      <div class="sky-subheading"><div><small>${this.tx('AKTYWNOŚĆ ZORZOWA', 'AURORA ACTIVITY')}</small><h3>${this.tx('Prognoza NOAA SWPC', 'NOAA SWPC forecast')}</h3></div><span>${aurora ? `Kp ${aurora.maxKp.toFixed(1)}` : 'Kp —'}</span></div>
+      <p class="source-note">${this.s('twilightSourceNote')}</p>
+      <div class="sky-subheading"><div><small>${this.s('auroraActivity')}</small><h3>${this.s('noaaSwpcForecast')}</h3></div><span>${aurora ? `Kp ${aurora.maxKp.toFixed(1)}` : 'Kp —'}</span></div>
       <div class="aurora-card ${auroraPossible ? 'possible' : ''}">
         <span class="aurora-animation"><i></i><b></b></span>
         <div>${aurora ? `
-          <strong>${auroraPossible ? this.tx('Możliwa zorza w Twojej okolicy', 'Aurora may be visible nearby') : this.tx('Mała szansa na zorzę w tej lokalizacji', 'Low aurora chance at this location')}</strong>
-          <p>${this.tx('Maksimum prognozy', 'Forecast maximum')}: Kp ${aurora.maxKp.toFixed(1)}, ${this.tx('próg orientacyjny dla szerokości', 'indicative threshold for latitude')} ${Math.abs(snapshot.city.lat).toFixed(1)}°: Kp ${threshold}. ${peak ? `${this.tx('Szczyt', 'Peak')}: ${peak.toLocaleString(localeFor(this.language), { weekday: 'short', hour: '2-digit', minute: '2-digit' })}.` : ''}</p>
+          <strong>${auroraPossible ? this.s('auroraPossible') : this.s('auroraLowChance')}</strong>
+          <p>${this.s('forecastMaximum')}: Kp ${aurora.maxKp.toFixed(1)}, ${this.s('latitudeThreshold')} ${Math.abs(snapshot.city.lat).toFixed(1)}°: Kp ${threshold}. ${peak ? `${this.s('peakWord')}: ${peak.toLocaleString(localeFor(this.language), { weekday: 'short', hour: '2-digit', minute: '2-digit' })}.` : ''}</p>
         ` : this.auroraStatus === 'error'
-          ? `<strong>${this.tx('NOAA jest chwilowo niedostępne', 'NOAA is temporarily unavailable')}</strong><p>${this.tx('Spróbuj ponownie przy następnym odświeżeniu. Pozostała prognoza działa normalnie.', 'Try again on the next refresh. The rest of the forecast still works normally.')}</p>`
-          : `<strong>${this.tx('Pobieram prognozę pogody kosmicznej…', 'Loading space-weather forecast…')}</strong><p>${this.tx('NOAA publikuje wiarygodną prognozę Kp na około 3 dni.', 'NOAA provides a reliable Kp forecast for roughly 3 days.')}</p>`}</div>
+          ? `<strong>${this.s('noaaUnavailable')}</strong><p>${this.s('noaaRetryHint')}</p>`
+          : `<strong>${this.s('auroraLoading')}</strong><p>${this.s('auroraLoadingNote')}</p>`}</div>
       </div>
-      <div class="sky-subheading"><div><small>${this.tx('MOŻLIWE ZJAWISKA', 'POSSIBLE PHENOMENA')}</small><h3>${this.tx('Najbliższy tydzień', 'Next seven days')}</h3></div></div>
+      <div class="sky-subheading"><div><small>${this.s('possiblePhenomena')}</small><h3>${this.s('nextSevenDays')}</h3></div></div>
       <div class="phenomena-list">${phenomena.map((item) => `<article><span>${item.icon}</span><div><strong>${escapeHtml(item.title)}</strong><p>${escapeHtml(item.detail)}</p></div><time>${escapeHtml(item.date)}</time></article>`).join('')}</div>
-      <div class="sky-subheading"><div><small>${this.tx('ASTRONOMICZNE CIEKAWOSTKI', 'ASTRONOMY HIGHLIGHTS')}</small><h3>${this.tx('Co warto wypatrywać', 'What to look for')}</h3></div><span>${this.tx('DLA TEJ LOKALIZACJI', 'FOR THIS LOCATION')}</span></div>
-      ${nearestPlanet ? `<article class="nearest-planet-card"><span>${nearestPlanet.icon}</span><div><small>${this.tx('NAJBLIŻSZA Z WIDOCZNYCH W CIĄGU 24 H', 'NEAREST VISIBLE IN THE NEXT 24H')}</small><strong>${escapeHtml(nearestPlanet.name)}</strong><p>${this.tx(
-        `Około ${nearestPlanet.distanceMillionKm.toFixed(1)} mln km od Ziemi (${nearestPlanet.distanceAu.toFixed(2)} AU). Najlepsza wysokość około ${formatPlanetBestTime(nearestPlanet, snapshot, this.language)}: ${Math.round(nearestPlanet.altitudeDeg)}° nad horyzontem.`,
-        `About ${nearestPlanet.distanceMillionKm.toFixed(1)} million km from Earth (${nearestPlanet.distanceAu.toFixed(2)} AU). Best altitude around ${formatPlanetBestTime(nearestPlanet, snapshot, this.language)}: ${Math.round(nearestPlanet.altitudeDeg)}° above the horizon.`,
-      )}</p></div></article>` : `<div class="medical-note">${this.tx('W ciągu najbliższych 24 godzin żadna z pięciu jasnych planet nie osiąga wygodnej wysokości na ciemnym niebie.', 'None of the five bright planets reaches a comfortable altitude in dark skies during the next 24 hours.')}</div>`}
+      <div class="sky-subheading"><div><small>${this.s('astronomyHighlights')}</small><h3>${this.s('whatToLookFor')}</h3></div><span>${this.s('forThisLocation')}</span></div>
+      ${nearestPlanet ? `<article class="nearest-planet-card"><span>${nearestPlanet.icon}</span><div><small>${this.s('nearestVisible24h')}</small><strong>${escapeHtml(nearestPlanet.name)}</strong><p>${str('planetDistanceDetail', this.language)
+        .replace('{km}', nearestPlanet.distanceMillionKm.toFixed(1))
+        .replace('{au}', nearestPlanet.distanceAu.toFixed(2))
+        .replace('{time}', formatPlanetBestTime(nearestPlanet, snapshot, this.language))
+        .replace('{alt}', String(Math.round(nearestPlanet.altitudeDeg)))}</p></div></article>` : `<div class="medical-note">${this.s('noVisiblePlanets')}</div>`}
       <div class="space-events">${skyEvents.map((event) => `<article><span>${event.icon}</span><div><strong>${escapeHtml(event.title)}</strong><p>${escapeHtml(event.detail)}</p></div></article>`).join('')}</div>
-      <p class="source-note">${this.tx('Planety i zaćmienia: lokalne obliczenia Astronomy Engine (efemerydy VSOP87/NOVAS). Roje meteorów: kalendarz IMO. To astronomia, nie astrologia; teren, światła miasta i chmury wpływają na widoczność.', 'Planets and eclipses: local Astronomy Engine calculations (VSOP87/NOVAS ephemerides). Meteor showers: IMO calendar. Terrain, city lights, and cloud affect visibility.')}</p>
-      <p class="source-note">${this.tx('Zorza: prognoza planetarnego indeksu Kp NOAA SWPC. Widoczność zależy też od chmur, ciemności i lokalnych warunków.', 'Aurora: NOAA SWPC planetary Kp forecast. Visibility also depends on clouds, darkness, and local conditions.')}</p>`);
+      <p class="source-note">${this.s('skySourceNote')}</p>
+      <p class="source-note">${this.s('auroraSourceNote')}</p>`);
   }
 
   private atmosphericPhenomena(snapshot: WeatherSnapshot): Array<{ icon: string; title: string; detail: string; date: string }> {
     const results: Array<{ icon: string; title: string; detail: string; date: string }> = [];
     const days = snapshot.daily.slice(0, 7);
-    const add = (day: DayPoint, icon: string, plTitle: string, enTitle: string, plDetail: string, enDetail: string): void => {
-      if (results.some((item) => item.title === this.tx(plTitle, enTitle))) return;
+    const add = (day: DayPoint, icon: string, titleKey: string, detailKey: string): void => {
+      const title = str(titleKey, this.language);
+      if (results.some((item) => item.title === title)) return;
       results.push({
         icon,
-        title: this.tx(plTitle, enTitle),
-        detail: this.tx(plDetail, enDetail),
+        title,
+        detail: str(detailKey, this.language),
         date: formatShortDate(`${day.date}T12:00:00`, this.language),
       });
     };
     for (const day of days) {
       if ((day.condition === 'rain' || day.condition === 'drizzle') && day.precipProbPct >= 25 && day.precipProbPct <= 85) {
-        add(day, '◒', 'Możliwa tęcza', 'Possible rainbow', 'Przelotny deszcz i przejaśnienia mogą stworzyć dobre warunki.', 'Showers and brighter spells may create favourable conditions.');
+        add(day, '◒', 'phenRainbow', 'phenRainbowDetail');
       }
-      if (day.condition === 'thunderstorm') add(day, 'ϟ', 'Aktywność burzowa', 'Thunderstorm activity', 'Możliwe błyskawice — obserwuj niebo tylko z bezpiecznego miejsca.', 'Lightning is possible — watch only from a safe place.');
-      if (day.condition === 'fog') add(day, '≋', 'Mgła i niskie chmury', 'Fog and low cloud', 'O świcie krajobraz może wyglądać wyjątkowo retro.', 'The landscape may look especially atmospheric near dawn.');
-      if (day.condition === 'snow' || day.condition === 'heavy-snow' || day.condition === 'sleet') add(day, '✣', 'Zjawiska zimowe', 'Wintry phenomena', 'Możliwe płatki śniegu, szadź lub deszcz ze śniegiem.', 'Snowflakes, rime, or sleet may be visible.');
+      if (day.condition === 'thunderstorm') add(day, 'ϟ', 'phenThunder', 'phenThunderDetail');
+      if (day.condition === 'fog') add(day, '≋', 'phenFog', 'phenFogDetail');
+      if (day.condition === 'snow' || day.condition === 'heavy-snow' || day.condition === 'sleet') add(day, '✣', 'phenWintry', 'phenWintryDetail');
       if ((day.condition === 'clear' || day.condition === 'partly-cloudy') && day.precipProbPct < 20) {
-        add(day, '✦', 'Dobre okno do obserwacji', 'Good observing window', 'Mało opadów sprzyja obserwacji Księżyca i jasnych planet.', 'Low rain risk favours observing the Moon and bright planets.');
+        add(day, '✦', 'phenWindow', 'phenWindowDetail');
       }
     }
     if (results.length === 0 && days[0]) {
-      add(days[0], '◎', 'Spokojne niebo', 'Quiet sky', 'Prognoza nie wskazuje wyraźnego zjawiska — warto wypatrywać zmian lokalnie.', 'No strong signal in the forecast — local changes may still be worth watching.');
+      add(days[0], '◎', 'phenQuiet', 'phenQuietDetail');
     }
     return results.slice(0, 4);
   }
@@ -477,19 +481,20 @@ export class FullWeatherApp {
       ? new Date(`${this.horoscopeDate}T12:00:00`).toLocaleDateString(localeFor(this.language), { weekday: 'long', day: 'numeric', month: 'long' })
       : new Date().toLocaleDateString(localeFor(this.language), { weekday: 'long', day: 'numeric', month: 'long' });
     this.setPanel('horoscope', `
-      <div class="section-heading"><div><small>${this.tx('HOROSKOP DZIENNY', 'DAILY HOROSCOPE')}</small><h2>${this.tx('Kosmiczna prognoza', 'Cosmic forecast')}</h2></div><span class="quality-pill neutral">${escapeHtml(dateLabel)}</span></div>
-      <div class="zodiac-picker" aria-label="${this.tx('Wybierz znak zodiaku', 'Choose a zodiac sign')}">${ZODIAC.map((item) => `
+      <div class="section-heading"><div><small>${this.s('dailyHoroscope')}</small><h2>${this.s('cosmicForecast')}</h2></div><span class="quality-pill neutral">${escapeHtml(dateLabel)}</span></div>
+      <div class="zodiac-picker" aria-label="${this.s('chooseZodiac')}">${ZODIAC.map((item) => `
         <button class="${item.id === sign.id ? 'active' : ''}" data-zodiac="${item.id}" type="button"><span>${item.icon}</span><small>${escapeHtml(zodiacLabel(item, this.language))}</small></button>`).join('')}</div>
       <div class="horoscope-card">
         <div class="zodiac-orbit"><span>${sign.icon}</span><i></i></div>
-        <div><small class="selected-zodiac-name">${escapeHtml(zodiacLabel(sign, this.language))} <span>(${escapeHtml(zodiacDateRange(sign, this.language))})</span></small><h3>${this.tx('Horoskop na dziś', 'Horoscope for today')}</h3>
-          ${this.horoscopeLoading ? `<p class="horoscope-loading">${this.tx('Czytam układ gwiazd…', 'Reading the stars…')}</p>` : ''}
+        <div><small class="selected-zodiac-name">${escapeHtml(zodiacLabel(sign, this.language))} <span>(${escapeHtml(zodiacDateRange(sign, this.language))})</span></small><h3>${this.s('horoscopeForToday')}</h3>
+          ${this.horoscopeLoading ? `<p class="horoscope-loading">${this.s('readingStars')}</p>` : ''}
           ${this.horoscopeError ? `<p>${escapeHtml(this.horoscopeError)}</p>` : ''}
           ${this.horoscopeText ? `<p>${escapeHtml(this.horoscopeText)}</p>` : ''}
         </div>
       </div>
-      ${this.horoscopeStale ? `<div class="medical-note">${this.tx('API jest chwilowo niedostępne — pokazuję ostatni zapamiętany horoskop z datą powyżej.', 'The API is temporarily unavailable — showing the last saved horoscope dated above.')}</div>` : ''}
-      <p class="source-note">${this.tx('Źródło tekstu: Free Horoscope API, zapasowo API Ninjas. Tłumaczenie polskie: MyMemory. Horoskop służy wyłącznie rozrywce.', 'Text source: Free Horoscope API, with API Ninjas as fallback. Horoscope content is for entertainment only.')}</p>`);
+      ${this.horoscopeError ? `<button class="retry-button" data-action="retry-horoscope" type="button">↻ ${this.s('retry')}</button>` : ''}
+      ${this.horoscopeStale ? `<div class="medical-note">${this.s('horoscopeStaleNote')}</div>` : ''}
+      <p class="source-note">${this.s('horoscopeSourceNote')}</p>`);
   }
 
   private selectZodiac(sign: ZodiacSign): void {
@@ -518,13 +523,17 @@ export class FullWeatherApp {
       this.horoscopeStale = result.stale;
     } catch {
       if (generation !== this.horoscopeGeneration) return;
-      this.horoscopeError = this.tx('Nie udało się pobrać horoskopu. Spróbuj ponownie później.', 'Could not load the horoscope. Please try again later.');
+      this.horoscopeError = this.s('horoscopeLoadFailed');
     } finally {
       if (generation === this.horoscopeGeneration) {
         this.horoscopeLoading = false;
         this.renderHoroscope();
       }
     }
+  }
+
+  private retryHoroscope(): void {
+    void this.loadHoroscope();
   }
 
   private metric(icon: string, label: string, value: string, detail: string): string {
@@ -536,7 +545,7 @@ export class FullWeatherApp {
   }
 
   private temperatureChart(hours: HourPoint[]): string {
-    if (hours.length < 2) return `<p>${this.tx('Za mało danych do wykresu.', 'Not enough data for the chart.')}</p>`;
+    if (hours.length < 2) return `<p>${this.s('notEnoughChartData')}</p>`;
     const values = hours.map((item) => item.tempC);
     const min = Math.min(...values);
     const max = Math.max(...values);
@@ -547,29 +556,29 @@ export class FullWeatherApp {
     const height = 158;
     const coords = values.map((value, i) => ({ x: 24 + i * step, y: 104 - ((value - min) / range) * 70, value }));
     const points = coords.map((point) => `${point.x},${point.y}`).join(' ');
-    const guides = coords.map((point, i) => `<line x1="${point.x}" y1="${point.y + 5}" x2="${point.x}" y2="${baseline}" class="chart-guide"/><circle cx="${point.x}" cy="${point.y}" r="4" class="chart-point"/><text x="${point.x}" y="${point.y - 10}" class="chart-temp">${Math.round(point.value)}°</text><text x="${point.x}" y="${baseline + 22}" class="chart-hour">${i === 0 ? this.tx('TERAZ', 'NOW') : formatHour(hours[i].time, this.language)}</text>`).join('');
-    return `<div class="chart-scroll"><svg class="temp-chart" style="width:${width}px" viewBox="0 0 ${width} ${height}" role="img" aria-label="${this.tx('Wykres temperatury z godzinami', 'Temperature chart with times')}"><polyline points="${points}" class="chart-line"/>${guides}</svg></div>`;
+    const guides = coords.map((point, i) => `<line x1="${point.x}" y1="${point.y + 5}" x2="${point.x}" y2="${baseline}" class="chart-guide"/><circle cx="${point.x}" cy="${point.y}" r="4" class="chart-point"/><text x="${point.x}" y="${point.y - 10}" class="chart-temp">${Math.round(point.value)}°</text><text x="${point.x}" y="${baseline + 22}" class="chart-hour">${i === 0 ? this.s('now') : formatHour(hours[i].time, this.language)}</text>`).join('');
+    return `<div class="chart-scroll"><svg class="temp-chart" style="width:${width}px" viewBox="0 0 ${width} ${height}" role="img" aria-label="${this.s('chartAria')}"><polyline points="${points}" class="chart-line"/>${guides}</svg></div>`;
   }
 
   private advice(snapshot: WeatherSnapshot): string {
     const c = snapshot.current;
-    if (c.condition === 'thunderstorm') return this.tx('Możliwa gwałtowna burza — sprawdź komunikaty dla swojego regionu przed wyjściem.', 'A severe storm is possible — check local alerts before going out.');
-    if (c.condition === 'heavy-rain') return this.tx('Mocna ulewa — sprawdź lokalne komunikaty, a jeśli wychodzisz, wybierz wodoodporny zestaw.', 'Heavy rain — check local alerts and choose waterproof clothing if you go out.');
-    if (c.condition === 'heavy-snow') return this.tx('Intensywny śnieg — sprawdź komunikaty drogowe i zaplanuj spokojniejszą trasę.', 'Heavy snow — check travel alerts and choose a safer route.');
-    if (c.condition === 'rain' || c.condition === 'drizzle' || c.precipMm > 0) return this.tx('Kalosze, lekka peleryna i spacer nadal może być bardzo przyjemny.', 'Wellies and a light raincoat can still make for a lovely walk.');
-    if (c.condition === 'snow' || c.condition === 'sleet') return this.tx('Ciepły szalik, rękawiczki i można ruszać podziwiać zimową pogodę.', 'A warm scarf and gloves are a fine kit for enjoying wintry weather.');
-    if (c.condition === 'fog') return this.tx('Jasna kurtka z odblaskiem pomoże bezpiecznie cieszyć się mglistym porankiem.', 'A bright reflective jacket helps you enjoy a misty morning safely.');
-    if ((c.uvIndex ?? 0) >= 6) return this.tx('Słońce dopisuje — okulary, krem UV i coś do picia będą idealnym zestawem.', 'Sunshine is strong — sunglasses, sunscreen, and water make a great kit.');
-    if (c.windKmh > 40) return this.tx('Wiatroszczelna kurtka i pewnie zapięty kaptur uprzyjemnią wyjście.', 'A windproof jacket and secure hood will make going out more comfortable.');
-    if (c.tempC < 3) return this.tx('Czapka, szalik i ciepłe warstwy zrobią z chłodu dobrego kompana spaceru.', 'A hat, scarf, and warm layers will make the chill a good walking companion.');
-    return this.tx('Warunki zachęcają do wyjścia — dobierz wygodne ubranie i korzystaj z dnia.', 'Conditions invite you outside — dress comfortably and enjoy the day.');
+    if (c.condition === 'thunderstorm') return this.s('adviceThunderstorm');
+    if (c.condition === 'heavy-rain') return this.s('adviceHeavyRain');
+    if (c.condition === 'heavy-snow') return this.s('adviceHeavySnow');
+    if (c.condition === 'rain' || c.condition === 'drizzle' || c.precipMm > 0) return this.s('adviceRain');
+    if (c.condition === 'snow' || c.condition === 'sleet') return this.s('adviceSnow');
+    if (c.condition === 'fog') return this.s('adviceFog');
+    if ((c.uvIndex ?? 0) >= 6) return this.s('adviceUv');
+    if (c.windKmh > 40) return this.s('adviceWind');
+    if (c.tempC < 3) return this.s('adviceCold');
+    return this.s('adviceDefault');
   }
 
   private cloudLabel(value: number): string {
-    if (value <= 12) return this.tx('pełne słońce', 'full sunshine');
-    if (value <= 45) return this.tx('dużo słońca', 'mostly sunny');
-    if (value <= 88) return this.tx('słońce zza chmur', 'sun behind clouds');
-    return this.tx('pełne chmury', 'overcast');
+    if (value <= 12) return this.s('cloudFullSun');
+    if (value <= 45) return this.s('cloudMostlySunny');
+    if (value <= 88) return this.s('cloudBehind');
+    return this.s('cloudOvercast');
   }
 
   private animatedWeather(condition: WeatherCondition, cloudCover?: number, time?: string, daily: DayPoint[] = []): string {
@@ -592,18 +601,18 @@ export class FullWeatherApp {
   }
 
   private pressureLabel(value: number): string {
-    if (value < 995) return this.tx('bardzo niskie', 'very low');
-    if (value < 1008) return this.tx('niskie', 'low');
-    if (value > 1028) return this.tx('wysokie', 'high');
-    return this.tx('stabilne', 'stable');
+    if (value < 995) return this.s('pressureVeryLow');
+    if (value < 1008) return this.s('pressureLow');
+    if (value > 1028) return this.s('pressureHigh');
+    return this.s('pressureStable');
   }
 
   private uvLabel(value?: number): string {
-    if (value == null) return this.tx('brak danych', 'no data');
-    if (value < 3) return this.tx('niski', 'low');
-    if (value < 6) return this.tx('umiarkowany', 'moderate');
-    if (value < 8) return this.tx('wysoki', 'high');
-    return this.tx('bardzo wysoki', 'very high');
+    if (value == null) return this.s('uvNoData');
+    if (value < 3) return this.s('uvLow');
+    if (value < 6) return this.s('uvModerate');
+    if (value < 8) return this.s('uvHigh');
+    return this.s('uvVeryHigh');
   }
 
   private meteopathScore(snapshot: WeatherSnapshot): { value: number; label: string; description: string } {
@@ -614,9 +623,9 @@ export class FullWeatherApp {
     if (c.windKmh > 30) value += 2;
     if (c.precipMm > 0 || c.condition === 'thunderstorm') value += 2;
     value = Math.min(10, value);
-    if (value <= 3) return { value, label: this.tx('Niskie', 'Low'), description: this.tx('Warunki atmosferyczne są łagodne dla osób wrażliwych.', 'Atmospheric conditions are gentle for weather-sensitive people.') };
-    if (value <= 6) return { value, label: this.tx('Umiarkowane', 'Moderate'), description: this.tx('Możliwa jest lekka senność, rozdrażnienie lub ból głowy.', 'Mild tiredness, irritability, or headache may occur.') };
-    return { value, label: this.tx('Podwyższone', 'Elevated'), description: this.tx('Zadbaj dziś o nawodnienie, odpoczynek i spokojniejsze tempo.', 'Stay hydrated, rest, and take a gentler pace today.') };
+    if (value <= 3) return { value, label: this.s('meteopathLow'), description: this.s('meteopathLowDesc') };
+    if (value <= 6) return { value, label: this.s('meteopathModerate'), description: this.s('meteopathModerateDesc') };
+    return { value, label: this.s('meteopathElevated'), description: this.s('meteopathElevatedDesc') };
   }
 
   private setPanel(id: Section, html: string): void {
@@ -641,7 +650,7 @@ export class FullWeatherApp {
     if (!offline) return;
     const updated = this.root.querySelector<HTMLElement>('#updated-label');
     const remembered = readLastSnapshot();
-    if (updated && remembered) updated.textContent = `OFFLINE · ${this.tx('zapamiętano', 'saved')} ${formatHour(remembered.fetchedAt, this.language)}`;
+    if (updated && remembered) updated.textContent = `OFFLINE · ${this.s('savedLabel')} ${formatHour(remembered.fetchedAt, this.language)}`;
   }
 
   private openSheet(id: string): void {
@@ -672,16 +681,16 @@ export class FullWeatherApp {
     const q = query.trim();
     const generation = ++this.searchGeneration;
     if (!list || !hint) return;
-    if (q.length < 2) { hint.textContent = this.tx('Wpisz co najmniej 2 znaki', 'Enter at least 2 characters'); list.innerHTML = ''; return; }
-    hint.textContent = this.tx('Szukam…', 'Searching…');
+    if (q.length < 2) { hint.textContent = this.s('searchHint'); list.innerHTML = ''; return; }
+    hint.textContent = this.s('searching');
     try {
       const cities = await this.weather.searchCities(q, this.city.country);
       if (generation !== this.searchGeneration) return;
       this.searchResults = cities.slice(0, 8);
-      hint.textContent = cities.length ? `${cities.length} ${this.tx('znalezionych miejsc', 'places found')}` : this.tx('Brak wyników', 'No results');
+      hint.textContent = cities.length ? `${cities.length} ${this.s('placesFound')}` : this.s('noResults');
       list.innerHTML = this.searchResults.map((city, i) => `<button data-city-index="${i}" type="button"><span class="result-pin">◆</span><div><strong>${escapeHtml(city.name)}</strong><small>${escapeHtml([city.admin, city.country].filter(Boolean).join(', '))}</small></div><b>›</b></button>`).join('');
     } catch {
-      if (generation === this.searchGeneration) hint.textContent = this.tx('Nie udało się wyszukać', 'Search failed');
+      if (generation === this.searchGeneration) hint.textContent = this.s('searchFailed');
     }
   }
 
@@ -691,22 +700,22 @@ export class FullWeatherApp {
   }
 
   private async useGps(): Promise<void> {
-    if (!navigator.geolocation) { this.showToast(this.tx('Ta przeglądarka nie obsługuje GPS', 'This browser does not support GPS')); return; }
-    this.showToast(this.tx('Ustalam pozycję…', 'Finding your location…'));
+    if (!navigator.geolocation) { this.showToast(this.s('gpsUnsupported')); return; }
+    this.showToast(this.s('findingLocation'));
     try {
       const point = await new Promise<GeolocationPosition>((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 12000, maximumAge: 300000 }));
       const city = await this.weather.reverseGeocode({ lat: point.coords.latitude, lon: point.coords.longitude });
       await this.loadCity(city);
-      this.showToast(`${this.tx('Ustawiono', 'Set to')}: ${city.name}`);
+      this.showToast(`${this.s('setTo')}: ${city.name}`);
     } catch {
-      this.showToast(this.tx('Brak dostępu do lokalizacji', 'Location access unavailable'));
+      this.showToast(this.s('locationDenied'));
     }
   }
 
   private useVoice(): void {
-    if (!speechService.supported) { this.showToast(this.tx('Rozpoznawanie mowy jest tu niedostępne', 'Speech recognition is unavailable here')); return; }
+    if (!speechService.supported) { this.showToast(this.s('voiceUnavailable')); return; }
     this.openSheet('search-sheet');
-    this.showToast(this.tx('Powiedz nazwę miejscowości…', 'Say a place name…'));
+    this.showToast(this.s('sayPlacePrompt'));
     speechService.listen({
       onState: () => undefined,
       onTranscript: (transcript) => {

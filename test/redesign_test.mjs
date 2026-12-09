@@ -28,7 +28,7 @@ const kpForecast = [
   { time_tag: '2026-08-24T00:00:00', kp: 4, observed: 'predicted', noaa_scale: null },
 ];
 
-const browser = await chromium.launch({ channel: 'msedge', headless: true });
+const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'pl-PL', geolocation: { latitude: 50.0647, longitude: 19.945 }, permissions: ['geolocation'], serviceWorkers: 'block' });
 const page = await context.newPage();
 await page.addInitScript(() => {
@@ -49,7 +49,9 @@ await page.route('**/noaa-planetary-k-index-forecast.json', (route) => route.ful
 await page.goto(base, { waitUntil: 'domcontentloaded' });
 await page.waitForSelector('[data-panel="today"] .metric-card', { timeout: 10000 });
 check('pełna aplikacja uruchamia się', await page.locator('.weather-app').count() === 1);
-check('brak napisu Pogodynka 3310', !(await page.locator('body').innerText()).includes('POGODYNKA 3310'));
+check('aplikacja nazywa się Weather 33IO', (await page.locator('.brand-lockup').innerText()).includes('WEATHER') && (await page.locator('.brand-lockup').innerText()).includes('33IO'));
+check('brak napisu Nokia z sercem w nagłówku', !(await page.locator('.brand-lockup').innerText()).includes('NOK') && (await page.locator('.brand-heart').count()) === 0);
+check('tytuł strony to Weather 33IO', (await page.title()) === 'Weather 33IO');
 const heroBounds = await page.evaluate(() => {
   const card = document.querySelector('.hero-card')?.getBoundingClientRect();
   const lcd = document.querySelector('.hero-lcd')?.getBoundingClientRect();
@@ -104,6 +106,15 @@ await page.screenshot({ path: path.join(shots, '03b2-astronomy.png') });
 await page.click('[data-section="horoscope"]');
 await page.waitForSelector('.horoscope-card p:not(.horoscope-loading)');
 check('horoskop ma wszystkie 12 znaków', await page.locator('.zodiac-picker button').count() === 12);
+await page.route('**/data/horoscopes.json**', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"down"}' }));
+await page.evaluate(() => localStorage.removeItem('pogoda3310:horoscopes:v1'));
+await page.click('[data-zodiac="scorpio"]');
+await page.waitForSelector('.retry-button');
+check('błąd horoskopu pokazuje przycisk ponowienia', (await page.locator('.retry-button').count()) === 1 && (await page.locator('.horoscope-card').innerText()).length > 40);
+await page.unroute('**/data/horoscopes.json**');
+await page.click('[data-action="retry-horoscope"]');
+await page.waitForFunction(() => !document.querySelector('.retry-button'), { timeout: 10000 });
+check('ponowienie horoskopu usuwa błąd i ładuje tekst', await page.locator('.horoscope-card p:not(.horoscope-loading)').count() >= 1 && (await page.locator('.horoscope-card p:not(.horoscope-loading)').first().innerText()).length > 80);
 check('domyślna ikona horoskopu odpowiada znakowi bieżącego dnia', await page.locator('#zodiac-tab-icon').textContent() === '♌');
 check('horoskop dzienny jest po polsku', (await page.locator('.horoscope-card p:not(.horoscope-loading)').innerText()).length > 80);
 await page.click('[data-zodiac="aries"]');
@@ -142,7 +153,7 @@ check('język angielski wybiera się automatycznie lub parametrem diagnostycznym
 check('brak błędów strony i konsoli', errors.length === 0);
 
 await page.setViewportSize({ width: 512, height: 512 });
-await page.goto(`${base}icon.svg`, { waitUntil: 'load' });
+await page.goto(`${base}/icon.svg`, { waitUntil: 'load' });
 await page.screenshot({ path: path.join(shots, '05-app-icon.png') });
 
 await browser.close();

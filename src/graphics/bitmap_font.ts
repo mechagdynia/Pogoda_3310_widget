@@ -1,5 +1,5 @@
 /**
- * NOKIA 3310 WEATHER RETRO — procedural 5x7 bitmap font.
+ * Weather 33IO — procedural 5x7 bitmap font.
  *
  * A classic 5-pixel-wide monospace LCD font, fully self-contained (no
  * TTF/base64 payload needed — the "font" is data, which is exactly what
@@ -674,8 +674,8 @@ const TABLE: ReadonlyMap<string, Glyph> = (() => {
 const UNKNOWN = TABLE.get('?')!;
 
 /**
- * Resolve a character to a glyph. Lowercase maps to uppercase (Nokia
- * style). Unknown characters render as '?'.
+ * Resolve a character to a glyph. Lowercase maps to uppercase (classic
+ * phone style). Unknown characters render as '?'.
  */
 export function glyphFor(ch: string): Glyph {
   if (ch.length !== 1) return UNKNOWN;

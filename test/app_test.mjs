@@ -1,15 +1,14 @@
 /**
- * Pogodynka 3310 — automated functional test of ALL app features.
+ * Weather 33IO — automated functional test of ALL app features.
  *
  * - Browser: system Microsoft Edge (Playwright channel "msedge", headless)
- * - Context: mobile viewport 420x900, touch enabled, geolocation = Kraków
+ * - Context: mobile viewport 420x900, touch enabled, geolocation = default
  * - State is read from the running UI via the window.__UI__ debug hook
- * - Deliberate delays between actions (user requirement)
+ * - Deliberate delays between actions
  * - Screenshots: test/shots/NN-name.png
  *
  * Run (dev server must be running on :5173):
- *   set "PATH=D:\pinokio\bin\miniconda;%PATH%"
- *   node test\app_test.mjs
+ *   node test/app_test.mjs
  */
 import { chromium } from 'playwright';
 import fs from 'node:fs';

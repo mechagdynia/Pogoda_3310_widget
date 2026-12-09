@@ -69,7 +69,7 @@ const signal = header.addText(offline ? '×' : '▂▄▆');
 signal.font = Font.boldMonospacedSystemFont(8);
 signal.textColor = ink;
 header.addSpacer();
-const brand = header.addText('NOK♥A');
+const brand = header.addText('W33IO');
 brand.font = Font.boldMonospacedSystemFont(11);
 brand.textColor = ink;
 header.addSpacer();

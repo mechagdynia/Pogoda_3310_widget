@@ -1,6 +1,6 @@
 {
-  "name": "Pogoda_3310_widget",
-  "short_name": "Pogoda 3310",
+  "name": "Weather 33IO",
+  "short_name": "Weather 33IO",
   "description": "Retro widget pogodowy / Retro weather widget",
   "start_url": ".",
   "display": "standalone",

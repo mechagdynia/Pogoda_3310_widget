@@ -3,7 +3,8 @@ import './style.css';
 import { FullWeatherApp } from './components/full_app';
 import { WidgetUI } from './components/widget_ui';
 import { LcdRenderer } from './graphics/lcd_renderer';
-import { detectLanguage, tx } from './i18n';
+import { detectLanguage } from './i18n';
+import { str } from './strings';
 import { weatherService } from './services/weather_service';
 
 const root = document.querySelector<HTMLElement>('#app');
@@ -13,17 +14,17 @@ const params = new URLSearchParams(location.search);
 const widgetMode = params.get('view') === 'widget' || params.has('widget');
 const language = detectLanguage();
 document.documentElement.lang = language;
-document.title = tx(language, 'Pogoda_3310_widget', 'Weather_3310_widget');
+document.title = 'Weather 33IO';
 document.querySelector<HTMLMetaElement>('meta[name="description"]')?.setAttribute(
   'content',
-  tx(language, 'Retro pogoda, Księżyc, zjawiska i horoskop', 'Retro weather, Moon phases, phenomena, and horoscope'),
+  str('metaDescription', language),
 );
 let dispose: (() => void) | undefined;
 
 if (widgetMode) {
   document.body.classList.add('widget-mode');
   root.innerHTML = `
-    <button class="widget-launcher" type="button" aria-label="${tx(language, 'Otwórz pełną aplikację Pogoda 3310', 'Open the full Weather 3310 app')}">
+    <button class="widget-launcher" type="button" aria-label="${str('openFullApp', language)}">
       <span class="widget-lcd" id="lcd-wrap">
         <canvas id="lcd" width="416" height="256"></canvas>
       </span>

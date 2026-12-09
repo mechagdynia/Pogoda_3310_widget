@@ -1,5 +1,5 @@
 /**
- * NOKIA 3310 WEATHER RETRO — domain types & API contracts.
+ * Weather 33IO — domain types & API contracts.
  *
  * This is the single source of truth for data shapes shared across:
  *  - weather_service (HTTP + caching)
@@ -72,23 +72,25 @@ export function conditionToIcon(c: WeatherCondition): IconId {
   }
 }
 
+import type { AppLanguage } from '../i18n';
+
 /** Human-readable LCD label in the selected app language. */
-export function conditionLabel(c: WeatherCondition, language: 'pl' | 'en' = 'pl'): string {
-  const labels: Record<WeatherCondition, [string, string]> = {
-    clear: ['CZYSTO', 'CLEAR'],
-    'partly-cloudy': ['CZ. CHMURY', 'PART CLOUD'],
-    cloudy: ['POCHMURNIE', 'CLOUDY'],
-    overcast: ['ZACHMURZONE', 'OVERCAST'],
-    fog: ['MGŁA', 'FOG'],
-    drizzle: ['MŻAWKA', 'DRIZZLE'],
-    rain: ['DESZCZ', 'RAIN'],
-    'heavy-rain': ['SILNY DESZCZ', 'HEAVY RAIN'],
-    thunderstorm: ['BURZA', 'STORM'],
-    snow: ['ŚNIEG', 'SNOW'],
-    'heavy-snow': ['SILNY ŚNIEG', 'HEAVY SNOW'],
-    sleet: ['DESZCZ ZE ŚN.', 'SLEET'],
+export function conditionLabel(c: WeatherCondition, language: AppLanguage = 'en'): string {
+  const labels: Record<WeatherCondition, Partial<Record<AppLanguage, string>>> = {
+    clear: { en: 'CLEAR', pl: 'CZYSTO', de: 'KLAR', es: 'DESPACH', fr: 'DÉGAGÉ', it: 'SERENO', pt: 'LIMPO', nl: 'HELLER', sv: 'KLART', nb: 'KYKLART', da: 'KYKLART', fi: 'PILVETÖN', cs: 'JASNO', uk: 'ЯСНО', ru: 'ЯСНО' },
+    'partly-cloudy': { en: 'PART CLOUD', pl: 'CZ. CHMURY', de: 'TEILW. BEWÖLKT', es: 'PARC. NUBL.', fr: 'PEU NUAGEUX', it: 'POCO NUVOLOSO', pt: 'POUCO NUBLADO', nl: 'GEDEELTJKS BEWOLKT', sv: 'DELVIS MOLTEN', nb: 'DELVIS SKYET', da: 'DELVIS SKYET', fi: 'OSITTAIN PILV.', cs: 'ČÁSTEČNĚ OBLAČNO', uk: 'МІСЦ. ХМАРНО', ru: 'МЕСТАМИ ОБЛАЧНО' },
+    cloudy: { en: 'CLOUDY', pl: 'POCHMURNIE', de: 'BEWÖLKT', es: 'NUBLADO', fr: 'NUAGEUX', it: 'NUVOLOSO', pt: 'NUBLADO', nl: 'BEWOLKT', sv: 'MOLTEN', nb: 'SKYET', da: 'SKYET', fi: 'PILVISTÄ', cs: 'OBLAČNO', uk: 'ХМАРНО', ru: 'ОБЛАЧНО' },
+    overcast: { en: 'OVERCAST', pl: 'ZACHMURZONE', de: 'BEDIENKT', es: 'CUBIERTO', fr: 'COUVERT', it: 'COPERTO', pt: 'ENCORREGADO', nl: 'ZWAAR BEWOLKT', sv: 'MOLNIGT', nb: 'OVERCAST', da: 'OVERSKYET', fi: 'PILVIÄS', cs: 'ZAKRYTO', uk: 'ПОХМУРО', ru: 'ПАСМУРНО' },
+    fog: { en: 'FOG', pl: 'MGŁA', de: 'NEBEL', es: 'NIEBLA', fr: 'BROUILLARD', it: 'NEBBIA', pt: 'NEVOEIRO', nl: 'MIST', sv: 'DIMMA', nb: 'TÅKE', da: 'TÅGE', fi: 'SUMU', cs: 'MLHA', uk: 'ТУМАН', ru: 'ТУМАН' },
+    drizzle: { en: 'DRIZZLE', pl: 'MŻAWKA', de: 'NIESSELREGEN', es: 'LLOVIZNAR', fr: 'CRACHIN', it: 'PIOGGIAIO', pt: 'CHUVA FINA', nl: 'MOTREGEN', sv: 'DUNSREGN', nb: 'DYSREVNVÆR', da: 'STØVREGN', fi: 'TIHUSADE', cs: 'MRHOLENÍ', uk: 'МРІСЬ', ru: 'МОРОСЬ/ИЗМОРОСТЬ' },
+    rain: { en: 'RAIN', pl: 'DESZCZ', de: 'REGEN', es: 'LLUVIA', fr: 'PLUIE', it: 'PIOGGIA', pt: 'CHUVA', nl: 'REGEN', sv: 'REGN', nb: 'REGN', da: 'REGN', fi: 'SADETTA', cs: 'DEŠTÍ', uk: 'ДОЩ', ru: 'ДОЖДЬ' },
+    'heavy-rain': { en: 'HEAVY RAIN', pl: 'SILNY DESZCZ', de: 'STARKER REGEN', es: 'LLUVIA FUERTE', fr: 'PLUIE FORTE', it: 'PIOGGIA FORTE', pt: 'CHUVA FORTE', nl: 'ZWARE REGEN', sv: 'KRAFTIGT REGN', nb: 'KRAFTIG REGN', da: 'KRAFTIG REGN', fi: 'RAJUSADE', cs: 'SILNÝ DÉŠŤ', uk: 'ЗЛИВА', ru: 'СИЛЬНЫЙ ДОЖДЬ' },
+    thunderstorm: { en: 'STORM', pl: 'BURZA', de: 'GEWITTER', es: 'TORMENTA', fr: 'ORAGE', it: 'TEMPORALE', pt: 'TEMPESTADE', nl: 'ONWEER', sv: 'ÅSKA', nb: 'TORDENVÆR', da: 'TORDENVEJR', fi: 'UKKONEN', cs: 'BOUŘKA', uk: 'ГРОЗА', ru: 'ГРОЗА' },
+    snow: { en: 'SNOW', pl: 'ŚNIEG', de: 'SCHNEE', es: 'NIEVE', fr: 'NEIGE', it: 'NEVE', pt: 'NEVE', nl: 'SNEEUW', sv: 'SNÖ', nb: 'SNØ', da: 'SNE', fi: 'LUMI', cs: 'SNÍH', uk: 'СНІГ', ru: 'СНЕГ' },
+    'heavy-snow': { en: 'HEAVY SNOW', pl: 'SILNY ŚNIEG', de: 'STARKER SCHNEE', es: 'NIEVE FUERTE', fr: 'NEIGE FORTE', it: 'NEVE FORTE', pt: 'NEVE FORTE', nl: 'ZWARE SNEEUW', sv: 'KRAFTIGT SNÖ', nb: 'KRAFTIG SNØ', da: 'KRAFTIG SNE', fi: 'RUNKOLUMI', cs: 'SILNÉ SNĚŽENÍ', uk: 'СИЛЬНИЙ СНІГ', ru: 'СИЛЬНЫЙ СНЕГ' },
+    sleet: { en: 'SLEET', pl: 'DESZCZ ZE ŚN.', de: 'SCHNEEREGEN', es: 'AGUANIEVE', fr: 'NEIGE FONDUE', it: 'NEVE SCIOLTA', pt: 'AGUANIEVE', nl: 'IJSHAGEL/REGEN', sv: 'SLASH', nb: 'SLASH', da: 'SLASH', fi: 'RÄNTÄ', cs: 'PŘEHÁNKY', uk: 'Мокрий сніг', ru: 'Мокрый снег' },
   };
-  return language === 'pl' ? labels[c][0] : labels[c][1];
+  return labels[c][language] ?? labels[c].en ?? '';
 }
 
 /* ------------------------------------------------------------------ *

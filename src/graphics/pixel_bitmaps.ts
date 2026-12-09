@@ -1,5 +1,5 @@
 /**
- * NOKIA 3310 WEATHER RETRO — procedural pixel bitmaps.
+ * Weather 33IO — procedural pixel bitmaps.
  *
  * Every icon is a small set of 16x16 monochrome frames (2-4 frame loops),
  * encoded as ASCII bitmaps ('1' = pixel ON). Frames are pre-parsed into

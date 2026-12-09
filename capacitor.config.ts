@@ -7,7 +7,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
  */
 const config: CapacitorConfig = {
   appId: 'pl.mechagdynia.pogoda3310',
-  appName: 'Pogoda 3310',
+  appName: 'Weather 33IO',
   webDir: 'dist',
   backgroundColor: '#0f380f',
   server: {

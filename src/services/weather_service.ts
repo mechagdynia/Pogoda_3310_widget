@@ -1,5 +1,5 @@
 /**
- * NOKIA 3310 WEATHER RETRO — WeatherService.
+ * Weather 33IO — WeatherService.
  *
  * Three-tier provider cascade with silent, automatic failover.
  * A provider counts as failed on: HTTP 4xx/5xx, network error,

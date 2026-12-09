@@ -1,4 +1,4 @@
-const VERSION = 'pogoda3310-v5';
+const VERSION = 'weather33io-v6';
 const SHELL_CACHE = VERSION + '-shell';
 const API_CACHE = VERSION + '-api';
 

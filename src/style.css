@@ -46,7 +46,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb
 .brand-lockup > span:last-child { display: flex; flex-direction: column; }
 .brand-lockup small, .section-heading small, .sheet-title small, .meteo-score small { color: var(--muted); font-size: 9px; font-weight: 900; letter-spacing: .2em; }
 .brand-lockup strong { font-size: 20px; line-height: 1; letter-spacing: -.04em; }
-.brand-heart { display: grid; place-items: center; width: 44px; height: 44px; color: var(--accent-ink); background: var(--accent); border-radius: 15px; box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 22%, transparent), inset 0 1px rgba(255,255,255,.4); font-family: "Courier New", monospace; font-size: 22px; animation: heartbeat 1.15s ease-in-out infinite; }
 .header-actions { display: flex; gap: 8px; }
 .icon-button { width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: inset 0 1px rgba(255,255,255,.06); cursor: pointer; }
 
@@ -272,6 +271,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb
 .selected-zodiac-name { display: flex; flex-wrap: wrap; gap: 3px 6px; text-transform: uppercase; }
 .selected-zodiac-name span { color: var(--muted); letter-spacing: .05em; }
 .horoscope-loading { color: var(--muted) !important; animation: horoscopeBlink 1s steps(2, end) infinite; }
+.retry-button { margin: 12px 5px 0; border: 1px solid var(--accent); border-radius: 14px; padding: 9px 16px; color: var(--accent); background: var(--panel); font-size: 10px; font-weight: 800; letter-spacing: .06em; cursor: pointer; }
+.retry-button:active { transform: scale(.97); }
 .zodiac-orbit { position: relative; display: grid; place-items: center; flex: 0 0 76px; height: 76px; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 50%; color: var(--accent); font-size: 35px; }
 .zodiac-orbit i { position: absolute; inset: -6px; border: 2px dashed color-mix(in srgb, var(--accent) 50%, transparent); border-radius: 50%; animation: pressureOrbit 9s linear infinite; }
 
@@ -320,7 +321,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb
 .weather-app[data-skin="aurora"] .hero-card, .weather-app[data-skin="radar"] .hero-card { background: linear-gradient(150deg, #333a46, #171b24); }
 .weather-app[data-skin="aurora"] .toast, .weather-app[data-skin="radar"] .toast { color: white; }
 
-@keyframes heartbeat { 0%, 45%, 100% { transform: scale(1); } 15% { transform: scale(1.1); } 28% { transform: scale(.97); } }
 @keyframes drift { to { transform: translate3d(20px, 28px, 0) scale(1.08); } }
 @keyframes weatherBob { to { transform: translateY(-4px); } }
 @keyframes sunPulse { 50% { transform: scale(.83) rotate(12deg); } }

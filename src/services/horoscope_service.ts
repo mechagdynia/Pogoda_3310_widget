@@ -66,20 +66,38 @@ export function zodiacForDate(date = new Date()): ZodiacDefinition {
 }
 
 export function zodiacLabel(sign: ZodiacDefinition, language: AppLanguage): string {
-  return language === 'pl' ? sign.pl : sign.en;
+  const labels: Record<ZodiacSign, Partial<Record<AppLanguage, string>>> = {
+    aries: { pl: 'Baran', en: 'Aries', de: 'Widder', es: 'Aries', fr: 'Bélier', it: 'Ariete', pt: 'Áries', nl: 'Ram', sv: 'Väduren', nb: 'Væren', da: 'Væren', fi: 'Oinas', cs: 'Beran', uk: 'Овен', ru: 'Овен' },
+    taurus: { pl: 'Byk', en: 'Taurus', de: 'Stier', es: 'Tauro', fr: 'Taureau', it: 'Toro', pt: 'Touro', nl: 'Stier', sv: 'Oxen', nb: 'Tyren', da: 'Tyren', fi: 'Härkä', cs: 'Býk', uk: 'Телець', ru: 'Телец' },
+    gemini: { pl: 'Bliźnięta', en: 'Gemini', de: 'Zwillinge', es: 'Géminis', fr: 'Gémeaux', it: 'Gemelli', pt: 'Gémeos', nl: 'Tweeling', sv: 'Tvillingarna', nb: 'Tvillingene', da: 'Tvillingerne', fi: 'Kaksoset', cs: 'Blíženci', uk: 'Близнюки', ru: 'Близнецы' },
+    cancer: { pl: 'Rak', en: 'Cancer', de: 'Krebs', es: 'Cáncer', fr: 'Cancer', it: 'Cancro', pt: 'Câncer', nl: 'Kreeft', sv: 'Kräftan', nb: 'Krepsen', da: 'Krabbens', fi: 'Rapu', cs: 'Rak', uk: 'Рак', ru: 'Рак' },
+    leo: { pl: 'Lew', en: 'Leo', de: 'Löwe', es: 'Leo', fr: 'Lion', it: 'Leone', pt: 'Leão', nl: 'Leeuw', sv: 'Lejonet', nb: 'Løven', da: 'Løven', fi: 'Leijona', cs: 'Lev', uk: 'Лев', ru: 'Лев' },
+    virgo: { pl: 'Panna', en: 'Virgo', de: 'Jungfrau', es: 'Virgo', fr: 'Vierge', it: 'Vergine', pt: 'Virgem', nl: 'Maagd', sv: 'Tjuven', nb: 'Jomfruen', da: 'Jomfruen', fi: 'Neitsyt', cs: 'Panna', uk: 'Діва', ru: 'Дева' },
+    libra: { pl: 'Waga', en: 'Libra', de: 'Waage', es: 'Libra', fr: 'Balance', it: 'Bilancia', pt: 'Balança', nl: 'Weegschaal', sv: 'Vågen', nb: 'Vågen', da: 'Vågen', fi: 'Vaaka', cs: 'Váhy', uk: 'Terazy', ru: 'Весы' },
+    scorpio: { pl: 'Skorpion', en: 'Scorpio', de: 'Skorpion', es: 'Escorpio', fr: 'Scorpion', it: 'Scorpione', pt: 'Escorpião', nl: 'Schorpioen', sv: 'Skorpionen', nb: 'Skorpionen', da: 'Skorpionen', fi: 'Skorppion', cs: 'Štír', uk: 'Скорпіон', ru: 'Скорпион' },
+    sagittarius: { pl: 'Strzelec', en: 'Sagittarius', de: 'Schütze', es: 'Sagitario', fr: 'Sagittaire', it: 'Sagittario', pt: 'Sagitário', nl: 'Boogschutter', sv: 'Skytten', nb: 'Skytten', da: 'Skytten', fi: 'Jousimies', cs: 'Strelec', uk: 'Стрілець', ru: 'Стрелец' },
+    capricorn: { pl: 'Koziorożec', en: 'Capricorn', de: 'Steinbock', es: 'Capricornio', fr: 'Capricorne', it: 'Capricorno', pt: 'Capricórnio', nl: 'Stenbuk', sv: 'Stenbocken', nb: 'Steinbukken', da: 'Stenbukken', fi: 'Kauris', cs: 'Kozoroh', uk: 'Kozirih', ru: 'Kozierog' },
+    aquarius: { pl: 'Wodnik', en: 'Aquarius', de: 'Wassermann', es: 'Acuario', fr: 'Verseau', it: 'Acquario', pt: 'Aquário', nl: 'Waterman', sv: 'Vattumannen', nb: 'Vannmannen', da: 'Vandmanden', fi: 'Vesimies', cs: 'Vodnář', uk: 'Vodolij', ru: 'Vodoley' },
+    pisces: { pl: 'Ryby', en: 'Pisces', de: 'Fische', es: 'Piscis', fr: 'Poissons', it: 'Pesci', pt: 'Peixes', nl: 'Vissen', sv: 'Fiskarna', nb: 'Fiskene', da: 'Fiskene', fi: 'Kalat', cs: 'Ryby', uk: 'Ryby', ru: 'Ryby' },
+  };
+  return labels[sign.id][language] ?? labels[sign.id].en ?? sign.en;
 }
 
 export function zodiacDateRange(sign: ZodiacDefinition, language: AppLanguage): string {
   if (language === 'pl') return `od ${sign.from} do ${sign.to}`;
-  const englishDate = (value: string): string => {
+  const localizedDate = (value: string): string => {
     const [day, month] = value.split('.').map(Number);
-    return new Date(Date.UTC(2024, month - 1, day)).toLocaleDateString('en-GB', {
+    const localeMap: Record<AppLanguage, string> = {
+      pl: 'pl-PL', en: 'en-GB', de: 'de-DE', es: 'es-ES', fr: 'fr-FR', it: 'it-IT', pt: 'pt-PT',
+      nl: 'nl-NL', sv: 'sv-SE', nb: 'nb-NO', da: 'da-DK', fi: 'fi-FI', cs: 'cs-CZ', uk: 'uk-UA', ru: 'ru-RU',
+    };
+    return new Date(Date.UTC(2024, month - 1, day)).toLocaleDateString(localeMap[language] ?? 'en-GB', {
       month: 'short',
       day: 'numeric',
       timeZone: 'UTC',
     });
   };
-  return `${englishDate(sign.from)} – ${englishDate(sign.to)}`;
+  return `${localizedDate(sign.from)} – ${localizedDate(sign.to)}`;
 }
 
 function isDataset(value: unknown): value is HoroscopeDataset {

@@ -1,5 +1,4 @@
 import type { AppLanguage } from '../i18n';
-import { tx } from '../i18n';
 import type { DayPoint } from '../types/weather';
 
 const SYNODIC_MONTH_DAYS = 29.530588853;
@@ -65,17 +64,17 @@ export function moonInfo(date = new Date()): MoonInfo {
 }
 
 export function moonPhaseLabel(phase: MoonPhaseId, language: AppLanguage): string {
-  const labels: Record<MoonPhaseId, [string, string]> = {
-    new: ['Nów', 'New Moon'],
-    'waxing-crescent': ['Przybywający sierp', 'Waxing crescent'],
-    'first-quarter': ['Pierwsza kwadra', 'First quarter'],
-    'waxing-gibbous': ['Przybywający garb', 'Waxing gibbous'],
-    full: ['Pełnia', 'Full Moon'],
-    'waning-gibbous': ['Ubywający garb', 'Waning gibbous'],
-    'last-quarter': ['Ostatnia kwadra', 'Last quarter'],
-    'waning-crescent': ['Ubywający sierp', 'Waning crescent'],
+  const labels: Record<MoonPhaseId, Partial<Record<AppLanguage, string>>> = {
+    new: { en: 'New Moon', pl: 'Nów', de: 'Neumond', es: 'Luna nueva', fr: 'Nouvelle lune', it: 'Luna nuova', pt: 'Lua nova', nl: 'Nieuwe maan', sv: 'Ny måne', nb: 'Nymåne', da: 'Nymåne', fi: 'Uusikuu', cs: 'Nov', uk: 'Молодик', ru: 'Молодая луна' },
+    'waxing-crescent': { en: 'Waxing crescent', pl: 'Przybywający sierp', de: 'Zunehmende Sichel', es: 'Luna creciente', fr: 'Premier croissant', it: 'Luna crescente', pt: 'Lua crescente', nl: 'Wasende sikkel', sv: 'Växande måne', nb: 'Voksende måne', da: 'Voksende måne', fi: 'Kuivuva kuunsirppi', cs: 'Dorůstající srpec', uk: 'Зростаючий серп', ru: 'Растущий серп' },
+    'first-quarter': { en: 'First quarter', pl: 'Pierwsza kwadra', de: 'Erstes Viertel', es: 'Cuarto creciente', fr: 'Premier quartier', it: 'Primo quarto', pt: 'Quarto crescente', nl: 'Eerste kwartier', sv: 'Första kvartalet', nb: 'Første kvartal', da: 'Første kvarter', fi: 'Ensimmäinen neljännes', cs: 'První čtvrtí', uk: 'Перша чверть', ru: 'Первая четверть' },
+    'waxing-gibbous': { en: 'Waxing gibbous', pl: 'Przybywający garb', de: 'Zunehmender Mond', es: 'Gibosa creciente', fr: 'Gibbeuse croissante', it: 'Gibbosa crescente', pt: 'Gibosa crescente', nl: 'Wasende bol', sv: 'Växande måne', nb: 'Voksende måne', da: 'Voksende måne', fi: 'Kuivuva kuun puoli', cs: 'Dorůstající měsíc', uk: 'Зростаюча випукла', ru: 'Растущая выпуклая' },
+    full: { en: 'Full Moon', pl: 'Pełnia', de: 'Vollmond', es: 'Luna llena', fr: 'Pleine lune', it: 'Luna piena', pt: 'Lua cheia', nl: 'Volle maan', sv: 'Fullmåne', nb: 'Fullmåne', da: 'Fuldmåne', fi: 'Täysikuu', cs: 'Úplněk', uk: 'Повня', ru: 'Полнолуние' },
+    'waning-gibbous': { en: 'Waning gibbous', pl: 'Ubywający garb', de: 'Abnehmender Mond', es: 'Gibosa menguante', fr: 'Gibbeuse décroissante', it: 'Gibbosa calante', pt: 'Gibosa decrescente', nl: 'Afnemende bol', sv: 'Avtagande måne', nb: 'Avtagende måne', da: 'Aftagende måne', fi: 'Vähenevä kuun puoli', cs: 'Couvající měsíc', uk: 'Spadna vypukla', ru: 'Убывающая выпуклая' },
+    'last-quarter': { en: 'Last quarter', pl: 'Ostatnia kwadra', de: 'Letztes Viertel', es: 'Cuarto menguante', fr: 'Dernier quartier', it: 'Ultimo quarto', pt: 'Quarto decrescente', nl: 'Laatste kwartier', sv: 'Sista kvartalet', nb: 'Siste kvartal', da: 'Sidste kvarter', fi: 'Viimeinen neljännes', cs: 'Poslední čtvrtí', uk: 'Остання чверть', ru: 'Последняя четверть' },
+    'waning-crescent': { en: 'Waning crescent', pl: 'Ubywający sierp', de: 'Abnehmende Sichel', es: 'Luna menguante', fr: 'Dernier croissant', it: 'Luna calante', pt: 'Lua decrescente', nl: 'Afnemende sikkel', sv: 'Avtagande måne', nb: 'Avtagende måne', da: 'Aftagende måne', fi: 'Vähenevä kuunsirppi', cs: 'Couvající srpec', uk: 'Spadnyj serp', ru: 'Убывающий серп' },
   };
-  return tx(language, labels[phase][0], labels[phase][1]);
+  return labels[phase][language] ?? labels[phase].en ?? '';
 }
 
 export function nextFullMoon(from = new Date()): Date {

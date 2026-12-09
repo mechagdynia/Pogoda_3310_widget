@@ -1,7 +1,8 @@
 import { WEATHER_ICONS } from '../graphics/pixel_bitmaps';
 import type { LcdRenderer } from '../graphics/lcd_renderer';
 import type { AppLanguage } from '../i18n';
-import { detectLanguage, tx } from '../i18n';
+import { detectLanguage } from '../i18n';
+import { str } from '../strings';
 import { isNightTime } from '../services/astronomy_service';
 import { DEFAULT_CITY } from '../services/weather_service';
 import { readLastSnapshot, writeLastSnapshot } from '../services/weather_storage';
@@ -156,7 +157,7 @@ export class WidgetUI {
     } catch {
       if (this.disposed || generation !== this.loadGeneration) return;
       this.loading = false;
-      this.error = tx(this.language, 'BRAK DANYCH', 'NO DATA');
+      this.error = str('noData', this.language);
     }
   }
 
@@ -165,14 +166,14 @@ export class WidgetUI {
     lcd.clear();
     this.drawStatusBar();
     if (this.loading && !this.snapshot) {
-      lcd.textCenter(52, 29, tx(this.language, 'ŁADOWANIE', 'LOADING'));
+      lcd.textCenter(52, 29, str('loading', this.language));
       lcd.textCenter(52, 40, '.'.repeat(1 + Math.floor(this.animTime / 350) % 3));
       lcd.present(dt);
       return;
     }
     if (!this.snapshot) {
-      lcd.textCenter(52, 28, this.error || tx(this.language, 'BRAK DANYCH', 'NO DATA'));
-      lcd.textCenter(52, 41, tx(this.language, 'DOTKNIJ, ABY OTWORZYĆ', 'TAP TO OPEN'));
+      lcd.textCenter(52, 28, this.error || str('noData', this.language));
+      lcd.textCenter(52, 41, str('tapToOpen', this.language));
       lcd.present(dt);
       return;
     }
@@ -202,18 +203,7 @@ export class WidgetUI {
   private drawStatusBar(): void {
     const lcd = this.lcd;
     this.drawSignal();
-    lcd.text(36, 3, 'NOK');
-    const pulse = Math.floor(this.animTime / 420) % 2 === 0;
-    const heart = pulse
-      ? ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000']
-      : ['01010', '11111', '11111', '01110', '00100'];
-    const x = pulse ? 55 : 56;
-    for (let y = 0; y < heart.length; y++) {
-      for (let px = 0; px < heart[y].length; px++) {
-        if (heart[y][px] === '1') lcd.setPixel(x + px, 3 + y);
-      }
-    }
-    lcd.text(64, 3, 'A');
+    lcd.text(36, 3, 'W33IO');
     this.drawBattery();
   }
 
