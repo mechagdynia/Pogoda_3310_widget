@@ -8,7 +8,7 @@ import { str } from './strings';
 import { weatherService } from './services/weather_service';
 
 const root = document.querySelector<HTMLElement>('#app');
-if (!root) throw new Error('Brak kontenera aplikacji');
+if (!root) throw new Error('App container element not found');
 
 const params = new URLSearchParams(location.search);
 const widgetMode = params.get('view') === 'widget' || params.has('widget');
@@ -32,7 +32,7 @@ if (widgetMode) {
   const canvas = root.querySelector<HTMLCanvasElement>('#lcd');
   const host = root.querySelector<HTMLElement>('#lcd-wrap');
   const launcher = root.querySelector<HTMLButtonElement>('.widget-launcher');
-  if (!canvas || !host || !launcher) throw new Error('Brak elementów widgetu');
+  if (!canvas || !host || !launcher) throw new Error('Widget elements not found');
 
   const lcd = new LcdRenderer(canvas, host);
   const widget = new WidgetUI(lcd, weatherService, { autoLoad: true, language });

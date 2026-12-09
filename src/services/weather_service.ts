@@ -47,7 +47,7 @@ const WEATHERAPI_KEY: string = (import.meta.env.VITE_WEATHERAPI_KEY ?? '').trim(
  * may answer 403 in a pure browser — the cascade absorbs that and moves
  * on to WeatherAPI. The header is still sent for runtimes that honour it.
  */
-const MET_NO_USER_AGENT = 'Pogoda3310Widget/2.0 (kontakt@twojadomena.pl)';
+const MET_NO_USER_AGENT = 'Weather33IO/2.0 (https://weather33io.example)';
 
 const GEOCODE_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const OM_FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';

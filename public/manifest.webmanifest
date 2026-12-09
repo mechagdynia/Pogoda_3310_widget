@@ -1,7 +1,7 @@
 {
   "name": "Weather 33IO",
   "short_name": "Weather 33IO",
-  "description": "Retro widget pogodowy / Retro weather widget",
+  "description": "Retro weather widget",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#101311",
@@ -9,7 +9,7 @@
   "display_override": ["window-controls-overlay", "standalone"],
   "shortcuts": [
     {
-      "name": "Podgląd widgetu",
+      "name": "Widget preview",
       "short_name": "Widget",
       "url": "?view=widget"
     }
