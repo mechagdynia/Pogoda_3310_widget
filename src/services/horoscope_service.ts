@@ -136,6 +136,8 @@ export async function getHoroscope(signId: ZodiacSign, language: AppLanguage, si
     text: language === 'pl' ? (entry.pl || entry.en) : entry.en,
     sign,
     source: dataset.source,
-    stale: dataset.date !== today,
+    // Only treat as stale when data is older than yesterday — a one-day
+    // gap (e.g. daily generator not yet run) is not a failure.
+    stale: dataset.date < today && (new Date(today).getTime() - new Date(dataset.date).getTime()) > 2 * 86_400_000,
   };
 }
