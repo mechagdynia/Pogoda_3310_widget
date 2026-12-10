@@ -58,6 +58,12 @@ if (widgetMode) {
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => undefined);
+    // Reload once when a new service worker takes over, so stale cached
+    // assets (e.g. old horoscope data) are never shown after an update.
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      const data = event.data as { type?: string } | undefined;
+      if (data?.type === 'sw-updated') window.location.reload();
+    });
   });
 }
 

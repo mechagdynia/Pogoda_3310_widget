@@ -1,4 +1,4 @@
-const VERSION = 'weather33io-v6';
+const VERSION = 'weather33io-v7';
 const SHELL_CACHE = VERSION + '-shell';
 const API_CACHE = VERSION + '-api';
 
@@ -24,7 +24,13 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(keys.filter((k) => !k.startsWith(VERSION)).map((k) => caches.delete(k))),
       )
-      .then(() => self.clients.claim()),
+      .then(() => self.clients.claim())
+      // Notify open clients so they can reload with fresh assets.
+      .then(() =>
+        self.clients.matchAll({ type: 'window' }).then((clients) =>
+          Promise.all(clients.map((client) => client.postMessage({ type: 'sw-updated', version: VERSION }))),
+        ),
+      ),
   );
 });
 
