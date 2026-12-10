@@ -106,20 +106,43 @@ function isDataset(value: unknown): value is HoroscopeDataset {
   return typeof data.date === 'string' && typeof data.generatedAt === 'string' && !!data.signs;
 }
 
+/** Only cache datasets fresh enough to still be meaningful (<= 3 days old). */
+function isCacheable(dataset: HoroscopeDataset): boolean {
+  const ageMs = Date.now() - Date.parse(dataset.date);
+  return Number.isFinite(ageMs) && ageMs <= 3 * 86_400_000;
+}
+
 async function loadDataset(signal?: AbortSignal): Promise<HoroscopeDataset> {
   const today = new Date().toISOString().slice(0, 10);
   try {
     const url = new URL(`data/horoscopes.json?day=${today}`, document.baseURI);
-    const response = await fetch(url, { signal, cache: 'no-cache' });
+    // Hard timeout: never hang forever on a stalled request.
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    if (signal) {
+      if (signal.aborted) ctrl.abort();
+      else signal.addEventListener('abort', () => ctrl.abort(), { once: true });
+    }
+    let response: Response;
+    try {
+      response = await fetch(url, { signal: ctrl.signal, cache: 'no-cache' });
+    } finally {
+      clearTimeout(timer);
+    }
     if (!response.ok) throw new Error(`HOROSCOPE_DATA_${response.status}`);
     const dataset = await response.json() as unknown;
     if (!isDataset(dataset)) throw new Error('HOROSCOPE_DATA_INVALID');
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify(dataset)); } catch { /* no-op */ }
+    try {
+      if (isCacheable(dataset)) localStorage.setItem(CACHE_KEY, JSON.stringify(dataset));
+      else localStorage.removeItem(CACHE_KEY);
+    } catch { /* no-op */ }
     return dataset;
   } catch (error) {
+    // Offline / API down: fall back to the last fresh dataset we cached.
+    // Stale caches are never served silently — the user sees a clear error.
     try {
       const cached = JSON.parse(localStorage.getItem(CACHE_KEY) ?? '') as unknown;
-      if (isDataset(cached)) return cached;
+      if (isDataset(cached) && isCacheable(cached)) return cached;
     } catch { /* no cached dataset */ }
     throw error;
   }

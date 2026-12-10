@@ -12,6 +12,25 @@ const checks = [];
 const check = (name, ok) => { checks.push([name, Boolean(ok)]); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`); };
 
 const days = Array.from({ length: 16 }, (_, i) => new Date(Date.UTC(2026, 7, 22 + i)).toISOString().slice(0, 10));
+// Zodiac sign of the current day (must match zodiacForDate() in the app).
+const todayZodiac = (() => {
+  const md = new Date().toISOString().slice(5, 10);
+  const n = Number(md.replace('-', ''));
+  if (n >= 321 && n <= 419) return 'aries';
+  if (n >= 420 && n <= 520) return 'taurus';
+  if (n >= 521 && n <= 620) return 'gemini';
+  if (n >= 621 && n <= 722) return 'cancer';
+  if (n >= 723 && n <= 822) return 'leo';
+  if (n >= 823 && n <= 922) return 'virgo';
+  if (n >= 923 && n <= 1022) return 'libra';
+  if (n >= 1023 && n <= 1121) return 'scorpio';
+  if (n >= 1122 && n <= 1221) return 'sagittarius';
+  if (n >= 1222 || n <= 119) return 'capricorn';
+  if (n >= 120 && n <= 218) return 'aquarius';
+  return 'pisces';
+})();
+const horoscopeText = fs.readFileSync(path.join(here, '..', 'public', 'data', 'horoscopes.json'), 'utf8');
+const horoscopeDataset = JSON.parse(horoscopeText);
 const times = Array.from({ length: 48 }, (_, i) => {
   const date = new Date(Date.UTC(2026, 7, 22, i));
   return date.toISOString().slice(0, 16);
@@ -40,7 +59,11 @@ await page.addInitScript(() => {
   };
 });
 page.on('pageerror', (e) => errors.push(String(e)));
-page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+page.on('console', (m) => {
+  // Failed network fetches logged by the browser itself are expected in
+  // offline / failing-backend simulations; only real JS errors count.
+  if (m.type() === 'error' && !/status of 5\d\d|Failed to load resource|net::/i.test(m.text())) errors.push(m.text());
+});
 await page.route('**/v1/forecast?**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(forecast) }));
 await page.route(/geocoding-api\.open-meteo\.com\/v1\/search/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ results: [{ id: 1, name: 'Kraków', country: 'Polska', admin1: 'Małopolskie', latitude: 50.0647, longitude: 19.945, population: 800000 }] }) }));
 await page.route('**/reverse-geocode-client?**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ city: 'Kraków', countryName: 'Polska', principalSubdivision: 'Małopolskie' }) }));
@@ -106,17 +129,38 @@ await page.screenshot({ path: path.join(shots, '03b2-astronomy.png') });
 await page.click('[data-section="horoscope"]');
 await page.waitForSelector('.horoscope-card p:not(.horoscope-loading)');
 check('horoskop ma wszystkie 12 znaków', await page.locator('.zodiac-picker button').count() === 12);
+check('domyślna ikona horoskopu odpowiada znakowi bieżącego dnia', await page.locator('#zodiac-tab-icon').textContent() === ({
+  aries: '♈', taurus: '♉', gemini: '♊', cancer: '♋', leo: '♌', virgo: '♍',
+  libra: '♎', scorpio: '♏', sagittarius: '♐', capricorn: '♑', aquarius: '♒', pisces: '♓',
+}[todayZodiac]));
+check('horoskop dzienny jest po polsku', (await page.locator('.horoscope-card p:not(.horoscope-loading)').innerText()).length > 80);
+// Simulate a failing horoscope backend: with empty storage the app must show
+// an error with a retry button; once a dataset is cached, a retry must
+// restore the text even while the backend is still down.
+// Simulate a failing horoscope backend. With the cache cleared the app must
+// show an error with a retry button.
 await page.route('**/data/horoscopes.json**', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"down"}' }));
 await page.evaluate(() => localStorage.removeItem('pogoda3310:horoscopes:v1'));
 await page.click('[data-zodiac="scorpio"]');
 await page.waitForSelector('.retry-button');
 check('błąd horoskopu pokazuje przycisk ponowienia', (await page.locator('.retry-button').count()) === 1 && (await page.locator('.horoscope-card').innerText()).length > 40);
-await page.unroute('**/data/horoscopes.json**');
+// Cache the (fresh) dataset behind the failing backend, then retry:
+// the app must fall back to the cached horoscope instead of the error.
+await page.evaluate((dataset) => localStorage.setItem('pogoda3310:horoscopes:v1', JSON.stringify(dataset)), horoscopeDataset);
 await page.click('[data-action="retry-horoscope"]');
+const restored = await page.waitForFunction(
+  (expected) => {
+    const card = document.querySelector('.horoscope-card');
+    return card && !card.querySelector('.retry-button') && (card.innerText).includes(expected);
+  },
+  horoscopeDataset.signs.scorpio.pl.slice(0, 30),
+  { timeout: 10000 },
+).then(() => true).catch(() => false);
+// Backend back up: a fresh load must fetch real data again.
+await page.unroute('**/data/horoscopes.json**');
+check('ponowienie przy padającym API używa zapamiętanego horoskopu', restored);
+await page.click('[data-zodiac="scorpio"]');
 await page.waitForFunction(() => !document.querySelector('.retry-button'), { timeout: 10000 });
-check('ponowienie horoskopu usuwa błąd i ładuje tekst', await page.locator('.horoscope-card p:not(.horoscope-loading)').count() >= 1 && (await page.locator('.horoscope-card p:not(.horoscope-loading)').first().innerText()).length > 80);
-check('domyślna ikona horoskopu odpowiada znakowi bieżącego dnia', await page.locator('#zodiac-tab-icon').textContent() === '♌');
-check('horoskop dzienny jest po polsku', (await page.locator('.horoscope-card p:not(.horoscope-loading)').innerText()).length > 80);
 await page.click('[data-zodiac="aries"]');
 await page.waitForFunction(() => document.querySelector('#zodiac-tab-icon')?.textContent === '♈');
 check('każdy znak ma osobny horoskop i zmienia ikonę zakładki', await page.locator('#zodiac-tab-icon').textContent() === '♈' && await page.locator('[data-zodiac="aries"].active').count() === 1);

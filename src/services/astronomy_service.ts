@@ -125,10 +125,22 @@ function readAuroraCache(): AuroraForecast | null {
   return null;
 }
 
+/** Combine an external abort signal with a hard timeout (never hang forever). */
+function fetchSignal(external: AbortSignal | undefined, timeoutMs: number): AbortSignal {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  if (external) {
+    if (external.aborted) ctrl.abort();
+    else external.addEventListener('abort', () => ctrl.abort(), { once: true });
+  }
+  ctrl.signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
+  return ctrl.signal;
+}
+
 export async function fetchAuroraForecast(signal?: AbortSignal): Promise<AuroraForecast> {
   const cached = readAuroraCache();
   if (cached) return cached;
-  const response = await fetch(AURORA_URL, { signal, headers: { Accept: 'application/json' } });
+  const response = await fetch(AURORA_URL, { signal: fetchSignal(signal, 6000), headers: { Accept: 'application/json' } });
   if (!response.ok) throw new Error(`NOAA_KP_${response.status}`);
   const rows = await response.json() as KpRow[];
   const future = rows.filter((row) => row.time_tag && row.observed !== 'observed' && Number.isFinite(Number(row.kp)));
